@@ -597,7 +597,6 @@ export const useJudgeSystem = () => {
 
   // ── Submit scores ────────────────────────────────────────────────
   const submittingRef = useRef(false);
-  const submitToDBRef = useRef(null);
 
   const performSubmit = async () => {
     if (submittingRef.current) return;
@@ -680,23 +679,10 @@ export const useJudgeSystem = () => {
     setSubmitConfirm({ show: true });
   };
 
-  submitToDBRef.current = submitToDB;
-
   useEffect(() => {
     const handleChange = (e) => {
       if (!e.target?.classList?.contains('score-dropdown')) return;
-
-      const wasComplete = completeRef.current;
-      const nowComplete = evaluateCompleteness();
-
-      if (e.target.value === '' || e.target.value === null) return;
-
-      // The final score was just filled in → open the confirmation step instead
-      // of silently submitting. Later edits on an already-complete sheet do
-      // not re-open it; the judge can still use the main Submit Scores button.
-      if (nowComplete && !wasComplete) {
-        submitToDBRef.current?.();
-      }
+      evaluateCompleteness();
     };
     document.addEventListener('change', handleChange);
     return () => document.removeEventListener('change', handleChange);
@@ -704,9 +690,7 @@ export const useJudgeSystem = () => {
 
   useEffect(() => {
     if (!dynamicUI) return;
-    // Capture the restored sheet's completion state immediately and once more
-    // after hydration settles, so changing a score on an already-complete sheet
-    // doesn't look like a fresh completion.
+    // Update Submit Scores availability after the restored sheet is hydrated.
     evaluateCompleteness();
     const t = setTimeout(() => evaluateCompleteness(), 500);
     return () => clearTimeout(t);

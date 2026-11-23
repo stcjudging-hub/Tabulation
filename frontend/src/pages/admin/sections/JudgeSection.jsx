@@ -173,12 +173,12 @@ const helpContent = {
   },
   custom: {
     title: 'Custom',
-    description: "Pick a base calculation (By Average or By Place) plus your own tie-break rule. The base calculation decides the winner; the tie-break method only decides how equal scores are ranked.",
+    description: "Choose a base ranking method (By Average or By Place) and how tied results are assigned ranks. The base method calculates the results; tied-rank handling determines the positions assigned to equal results.",
     table: {
       headers: ['Contestant', 'Average', 'Rank'],
       rows: [
         [{ v: 'Contestant 1', highlight: true }, '85.00', { v: '1st', highlight: true }],
-        ['Contestant 2', '85.00', 'Tied — resolved by tie-break'],
+        ['Contestant 2', '85.00', 'Assigned using tied-rank handling'],
         ['Contestant 3', '75.00', '3rd'],
       ],
     },
@@ -216,9 +216,9 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
   const [help, setHelp] = useState(null);
 
   const baseOpts = [
-    { id: 'average', title: 'By Average', desc: 'Standard percentage-based average. Highest score wins.', help: helpContent.average },
-    { id: 'rank',    title: 'By Place (Rank-Sum)', desc: 'Rank points summed from all judges. Lowest sum wins.', help: helpContent.rank },
-    { id: 'custom',  title: 'Custom', desc: 'Pick a base calculation and your own tie-breaking rule.', help: helpContent.custom },
+    { id: 'average', title: 'By Average', desc: 'Average percentage score across all judges. Highest average ranks first.', help: helpContent.average },
+    { id: 'rank',    title: 'By Place (Rank-Sum)', desc: "Sum of each judge's assigned ranks. Lowest total ranks first.", help: helpContent.rank },
+    { id: 'custom',  title: 'Custom', desc: 'Choose a ranking method and how tied results are assigned ranks.', help: helpContent.custom },
   ];
 
   const tieOpts = [
@@ -272,7 +272,7 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
         </div>
         <div className="flex flex-col gap-6">
       <div>
-        <div className="field-label" style={{ marginBottom: 12 }}>Result Calculation Type</div>
+        <div className="field-label" style={{ marginBottom: 12 }}>Ranking Method</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} className="sm:flex-row">
           {baseOpts.map(opt => (
             <OptionCard
@@ -290,11 +290,11 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
       {calculationType === 'custom' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <div className="field-label" style={{ marginBottom: 8 }}>Custom Base Calculation</div>
+            <div className="field-label" style={{ marginBottom: 8 }}>Base Ranking Method</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} className="sm:flex-row">
               {[
-                { id: 'average', title: 'By Average', desc: 'Rank the final average of all judges\' scores.', help: helpContent.average },
-                { id: 'rank',    title: 'By Place (Rank-Sum)', desc: 'Sum each judge\'s rank; lowest sum wins.', help: helpContent.rank },
+                { id: 'average', title: 'By Average', desc: 'Rank participants by their average score across all judges.', help: helpContent.average },
+                { id: 'rank',    title: 'By Place (Rank-Sum)', desc: 'Sum each judge\'s rank; lowest total ranks first.', help: helpContent.rank },
               ].map(opt => (
                 <OptionCard
                   key={opt.id}
@@ -310,7 +310,7 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
           </div>
 
           <div>
-            <div className="field-label" style={{ marginBottom: 8 }}>Tie-Break Method</div>
+            <div className="field-label" style={{ marginBottom: 8 }}>Tied-Rank Handling</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} className="sm:flex-row">
               {tieOpts.map(opt => (
                 <OptionCard

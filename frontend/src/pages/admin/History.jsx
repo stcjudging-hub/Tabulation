@@ -392,7 +392,7 @@ export default function History() {
                     { label: 'Configured UI', value: view.entry.ui_mode || '—' },
                     { label: 'Cached Design', value: view.entry.design_type || '—' },
                     { label: 'Computation', value: view.entry.computation_type || '—' },
-                    { label: 'Tie Break', value: view.entry.tie_break_method || '—' },
+                    { label: 'Tied-Rank Handling', value: view.entry.tie_break_method || '—' },
                   ].map((item, i) => (
                     <div key={i} className="p-3 rounded-sm bg-[var(--surface2)] border border-[var(--border)]">
                       <div className="text-[10px] uppercase tracking-wider text-[var(--text3)] font-semibold">{item.label}</div>
