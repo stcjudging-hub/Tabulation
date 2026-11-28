@@ -1,10 +1,10 @@
 {
   "0": "getSchoolId",
-  "1": "Leaderboard.jsx",
+  "1": "fullscreen/constants.jsx",
   "2": "react",
   "3": "db.js",
   "4": "judge.service.js",
-  "5": "ui/index.js",
+  "5": "leaderboard/index.js",
   "6": "frontend/package.json",
   "7": "data.service.js",
   "8": "lucide-react",
@@ -31,5 +31,9 @@
   "29": "React + Vite",
   "30": "getOrdinal.js",
   "31": "vercel.json",
-  "32": "email.js"
+  "32": "email.js",
+  "33": "Table1FinalStanding.jsx",
+  "34": "src/utils/ranks.js",
+  "35": "exportService.js",
+  "36": "main.jsx"
 }

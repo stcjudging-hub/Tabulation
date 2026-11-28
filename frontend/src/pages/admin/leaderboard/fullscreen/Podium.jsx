@@ -5,8 +5,9 @@ import { formatRank, medalIndex } from '../../../../utils/ranks';
 
 /**
  * Podium "stage" — three raised blocks (2nd / 1st / 3rd) with an avatar
- * initial, name, and score floating above each block, and a large rank
- * number carved into the block itself. Blocks render as pseudo-3D cuboids.
+ * initial, name, and score. Block height, crown and number all follow the
+ * contestant's rank, so tied contestants stand at the same height.
+ * Blocks render as pseudo-3D cuboids with the rank number on the front.
  */
 export default function Podium({ standings, isRankMode, accentColor, textColor, confettiOn }) {
   return (
@@ -22,7 +23,8 @@ export default function Podium({ standings, isRankMode, accentColor, textColor, 
           // Crown / highlight / number follow the actual rank — a tie for 1st
           // shows two crowned "1" blocks instead of a 1st and a 2nd.
           const rank    = c.rank ?? podiumIdx + 1;
-          const isFirst = medalIndex(rank) === 0;
+          const medal   = Math.min(medalIndex(rank), 2);
+          const isFirst = medal === 0;
           const initial = c.name?.trim()?.[0]?.toUpperCase() || '?';
           const value = isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2);
 
@@ -65,7 +67,9 @@ export default function Podium({ standings, isRankMode, accentColor, textColor, 
 
               {/* 3D stage block */}
               <StageBlock
-                height={PODIUM_HEIGHT[podiumIdx]}
+                // Height follows the RANK, not the slot: two contestants tied for
+                // 1st both stand on a full-height 1st-place block.
+                height={PODIUM_HEIGHT[medal]}
                 isFirst={isFirst}
                 accentColor={accentColor}
                 textColor={textColor}

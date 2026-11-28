@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/fullscreen/Podium.jsx": {
-    "mtime": 1795824869.0863328,
-    "seen": 1795824907.122955,
-    "ast_hash": "803a18e3b25616d5685f35ef207dbc4d",
+    "mtime": 1795825710.5384834,
+    "seen": 1795825719.6337254,
+    "ast_hash": "2c6a2d949fab1a6ce8f31c610bae9b8d",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/fullscreen/RankingsTable.jsx": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/JudgeSection.jsx": {
-    "mtime": 1795824869.0976703,
-    "seen": 1795824907.1283727,
-    "ast_hash": "604460ae8ac12c3be7a9d1f32c5f6e02",
+    "mtime": 1795825347.045783,
+    "seen": 1795825719.6364977,
+    "ast_hash": "c8c519441a942454eb0cfeb06ba9bacd",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/OverviewSection.jsx": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "SYSTEM_HOW_IT_WORKS.txt": {
-    "mtime": 1789781354.38676,
-    "seen": 1795417095.1875002,
-    "ast_hash": "db19bb406bc7c34deeb6a5e4688915df",
+    "mtime": 1795824927.966649,
+    "seen": 1795825719.655398,
+    "ast_hash": "86cbbeb12f09d8a72c0efe19acfa5488",
     "semantic_hash": ""
   },
   "TODO.md": {
