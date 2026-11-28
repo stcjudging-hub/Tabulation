@@ -317,23 +317,32 @@ GET /api/leaderboard (protected) or /api/public/leaderboard?school_id=X
 Mode from settings.computation_type:
 
 A) 'average' (default):
-   SQL: SUM(score_value) / COUNT(DISTINCT judge_id)  grouped by contestant
-   -> each contestant gets final_score, then ranked with rankValues
-      (ties = midrank) descending. Total is divided by the number of judges
-      who ACTUALLY submitted, not the configured judge_count.
+   final_score = (sum of all criterion scores) / (number of judges who scored
+   that contestant). Higher wins. Total is divided by the judges who ACTUALLY
+   submitted, not the configured judge_count.
 
 B) 'rank' (rank-sum):
-   1. SQL sums each judge's score per contestant (judge_total).
-   2. Per judge: rank contestants by total (midrank ties).
+   1. Each judge's total per contestant (judge_total).
+   2. Per judge: rank contestants by total (tied totals share a midrank,
+      e.g. 2.5, so a tie is neither rewarded nor penalised in the sum).
    3. Sum each contestant's ranks across all judges (total_rank).
-   4. Final standings: sort by total_rank ascending — LOWEST rank-sum WINS;
-      equal rank-sums share the next midrank.
+   4. LOWEST rank-sum WINS.
 
-C) 'custom': base calc = custom_base (average or rank), ties handled with
-   tie_break_method ('midrank' | 'shared' | 'sequential'). Midrank = tied
-   entries all get the average of the occupied positions (1.5, 1.5, 3).
+C) 'custom': base calc = custom_base (average or rank); true ties numbered
+   with tie_break_method ('shared' | 'midrank' | 'sequential').
 
-Ranking is implemented in backend\utils\ranks.js (rankValues helper).
+TIE-BREAKER (all modes) - criteria cascade:
+   Contestants level on the main value (final average / rank-sum) are
+   separated by their average score on the highest-weight criterion, then the
+   next-highest, and so on (equal weights -> the criterion created first).
+   Each such row carries tie_break = "Tie on 88.00 broken by Talent (40%)".
+   Only if EVERY criterion is equal is it a true tie (tied = true), numbered
+   SHARED by default: 1, 1, 3. Medals, the crown, the podium and "Current
+   Leader" all follow the rank, so two tied leaders both show as 1st.
+   All comparisons use 2 decimals - the same precision shown on screen.
+
+Ranking is implemented in backend\utils\ranks.js (rankWithTieBreakers /
+rankValues / tieMethodsFor). Scores are validated on submit: 0..criterion %.
 
 DB touched: READ ONLY (settings + scores + contestants). Cache: the public
 leaderboard is computed per request (no cache) — always live.
@@ -343,7 +352,8 @@ leaderboard is computed per request (no cache) — always live.
 ----------------------------------------------------------------------
 GET /api/judge/my-scores?judgeId=J
 -> judge.service.getMyScores: sums a judge's own scores per contestant and
-ranks them (midrank) so the judge sees their current standing, live.
+ranks them (shared; midrank in rank-sum mode) so the judge sees their
+current standing, live.
 
 ----------------------------------------------------------------------
  FLOW H — FULLSCREEN LIVE LEADERBOARD

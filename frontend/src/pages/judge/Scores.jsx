@@ -52,11 +52,15 @@ const JudgeScoreboard = () => {
         id:    item.contestant_id || item.id,
         name:  item.name || item.contestant_name || 'Unknown',
         total: parseFloat(item.total || 0),
+        serverRank: item.rank,
       }));
 
-      const withRanks = rankValues(
-        formatted.map(f => ({ ...f, value: f.total })),
-        { method: 'midrank', ascending: false }
+      // The server ranks with the contest's tie rule; only fall back to a
+      // local (shared) ranking if an older backend didn't send ranks.
+      const hasServerRanks = formatted.every(f => f.serverRank != null);
+      const withRanks = (hasServerRanks
+        ? [...formatted].sort((a, b) => a.serverRank - b.serverRank).map(f => ({ ...f, rank: f.serverRank }))
+        : rankValues(formatted.map(f => ({ ...f, value: f.total })), { method: 'shared', ascending: false })
       ).map(item => ({ ...item, rankPosition: item.rank }));
 
       setRankings(withRanks);

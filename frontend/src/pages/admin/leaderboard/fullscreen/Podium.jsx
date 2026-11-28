@@ -1,6 +1,7 @@
 import Confetti from './Confetti';
 import StageBlock from './StageBlock';
 import { PODIUM_ORDER, PODIUM_HEIGHT, STAGE_DEPTH } from './constants.jsx';
+import { formatRank, medalIndex } from '../../../../utils/ranks';
 
 /**
  * Podium "stage" — three raised blocks (2nd / 1st / 3rd) with an avatar
@@ -18,7 +19,10 @@ export default function Podium({ standings, isRankMode, accentColor, textColor, 
         {PODIUM_ORDER.map((podiumIdx) => {
           const c = standings[podiumIdx];
           if (!c) return null;
-          const isFirst = podiumIdx === 0;
+          // Crown / highlight / number follow the actual rank — a tie for 1st
+          // shows two crowned "1" blocks instead of a 1st and a 2nd.
+          const rank    = c.rank ?? podiumIdx + 1;
+          const isFirst = medalIndex(rank) === 0;
           const initial = c.name?.trim()?.[0]?.toUpperCase() || '?';
           const value = isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2);
 
@@ -65,7 +69,7 @@ export default function Podium({ standings, isRankMode, accentColor, textColor, 
                 isFirst={isFirst}
                 accentColor={accentColor}
                 textColor={textColor}
-                rank={podiumIdx + 1}
+                rank={formatRank(rank)}
               />
             </div>
           );

@@ -1,5 +1,5 @@
 import {SectionLabel,ExportButton,FullscreenIcon, getMedalClass} from './index'
-import { formatRank } from '../../../utils/ranks'
+import { formatRank, medalIndex } from '../../../utils/ranks'
 import Table from '../../../components/ui/Table'
 
 export default function Table1FinalStandings({ standings, isRankMode, onFullscreen, onCSV, onPNG, onXLSX }) {
@@ -10,7 +10,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-center w-14 sm:w-20',
       cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-center',
       render: (c, idx) => (
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-sm flex items-center justify-center font-bold text-xs sm:text-sm mx-auto ${getMedalClass(idx)}`}>
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-sm flex items-center justify-center font-bold text-xs sm:text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),
@@ -23,9 +23,19 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       render: (c, idx) => (
         <div>
           <div className="font-bold text-[var(--text1)] text-sm sm:text-lg leading-tight">{c.name}</div>
-          {idx === 0 && (
+          {medalIndex(c.rank ?? idx + 1) === 0 && (
             <div className="text-[9px] sm:text-[10px] font-bold text-[var(--amber)] uppercase tracking-wider mt-0.5">
-              🏆 Current Leader
+              🏆 {c.tied ? 'Tied Leader' : 'Current Leader'}
+            </div>
+          )}
+          {c.tied && medalIndex(c.rank ?? idx + 1) !== 0 && (
+            <div className="text-[9px] sm:text-[10px] font-bold text-[var(--text3)] uppercase tracking-wider mt-0.5">
+              Tied
+            </div>
+          )}
+          {c.tie_break && (
+            <div className="text-[9px] sm:text-[10px] font-semibold text-[var(--text3)] mt-0.5">
+              {c.tie_break}
             </div>
           )}
         </div>
@@ -37,7 +47,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-right',
       cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-right',
       render: (c, idx) => (
-        <span className={`font-mono font-black text-lg sm:text-2xl ${idx === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
+        <span className={`font-mono font-black text-lg sm:text-2xl ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
           {isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)}
         </span>
       ),
@@ -73,7 +83,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
         rowKey={(c) => c.name}
         minWidth="300px"
         emptyMessage="No scores submitted yet."
-        rowClassName={(c, idx) => (idx === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}
+        rowClassName={(c, idx) => (medalIndex(c.rank ?? idx + 1) === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}
         banner={
           <div className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-mid)] px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between flex-wrap gap-2">
             <span className="text-white/80 text-[10px] sm:text-xs font-bold uppercase tracking-widest">

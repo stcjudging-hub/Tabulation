@@ -1,5 +1,5 @@
 import {SectionLabel,ExportButton,getMedalClass,getOrdinal} from './index'
-import { formatRank } from '../../../utils/ranks'
+import { formatRank, medalIndex } from '../../../utils/ranks'
 import Table from '../../../components/ui/Table'
 
 export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, judgeCount, getJudgeScore, getJudgeRank, onCSV, onPNG, onXLSX }) {
@@ -40,7 +40,7 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
       headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center w-12 sm:w-16',
       cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center',
       render: (c, idx) => (
-        <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-sm flex items-center justify-center font-bold text-[10px] sm:text-xs mx-auto ${getMedalClass(idx)}`}>
+        <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-sm flex items-center justify-center font-bold text-[10px] sm:text-xs mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),

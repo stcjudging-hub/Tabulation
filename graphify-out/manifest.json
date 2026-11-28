@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/package.json": {
-    "mtime": 1793595706.3657143,
-    "seen": 1795417095.1847036,
-    "ast_hash": "2ce6c398ef797b77d22684b0b9b6ada5",
+    "mtime": 1795824869.045824,
+    "seen": 1795824907.074797,
+    "ast_hash": "e0739bb5a9bd970118331c962b1ecc77",
     "semantic_hash": ""
   },
   "backend/routes/ai.routes.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "backend/services/data.service.js": {
-    "mtime": 1793595670.1703763,
-    "seen": 1795417095.184785,
-    "ast_hash": "7365984cb50d0757e3eaa589f33c7924",
+    "mtime": 1795824869.050054,
+    "seen": 1795824907.089711,
+    "ast_hash": "08802ddfba88eb214696e1e4fbb54911",
     "semantic_hash": ""
   },
   "backend/services/feedback.service.js": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "backend/services/judge.service.js": {
-    "mtime": 1789789640.2071142,
-    "seen": 1795417095.184794,
-    "ast_hash": "036b41b7bbe4d5070256a1d9b151c66f",
+    "mtime": 1795824869.054137,
+    "seen": 1795824907.0905163,
+    "ast_hash": "7afb49dfba35b18c87275bb97892058f",
     "semantic_hash": ""
   },
   "backend/services/leaderboard.service.js": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "backend/services/results-summary.service.js": {
-    "mtime": 1791610989.79074,
-    "seen": 1795417095.1848028,
-    "ast_hash": "a6599fe56da5dde20cc5dc342cdfaed4",
+    "mtime": 1795824869.063099,
+    "seen": 1795824907.0914016,
+    "ast_hash": "955976f8c53c23a36c898e7db4a65fb4",
     "semantic_hash": ""
   },
   "backend/services/school.service.js": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "backend/utils/ranks.js": {
-    "mtime": 1788929702.276919,
-    "seen": 1795417095.1848347,
-    "ast_hash": "b3580209a88c7374ddde00f902756a61",
+    "mtime": 1795824869.0691626,
+    "seen": 1795824907.0965188,
+    "ast_hash": "728648f563ce7ac960fcf3948f7d384b",
     "semantic_hash": ""
   },
   "frontend/eslint.config.js": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "frontend/src/hooks/useJudgeSystem.js": {
-    "mtime": 1795417030.6573355,
-    "seen": 1795417095.1850073,
-    "ast_hash": "500825b96be22f8932817c2326790cf2",
+    "mtime": 1795824869.074291,
+    "seen": 1795824907.1108398,
+    "ast_hash": "0b22b52b252f6bdf7d71227490edef34",
     "semantic_hash": ""
   },
   "frontend/src/hooks/usePresence.js": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/Dashboard.jsx": {
-    "mtime": 1793595706.36371,
-    "seen": 1795417095.1850328,
-    "ast_hash": "832f7d4989f7f1aacfe88a0082f2aa28",
+    "mtime": 1795824869.0763018,
+    "seen": 1795824907.1137805,
+    "ast_hash": "4b30edfd83812fc50e4cf55827d7b864",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/History.jsx": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/Leaderboard.jsx": {
-    "mtime": 1791611171.0482104,
-    "seen": 1795417095.185039,
-    "ast_hash": "5b7c00480ad0d288207cc227b7fc9e6a",
+    "mtime": 1795824869.0783153,
+    "seen": 1795824907.114214,
+    "ast_hash": "f37aa8c9da2e6f812cc39058dec8be35",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/Settings.jsx": {
@@ -726,21 +726,21 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/SingleJudgeCard.jsx": {
-    "mtime": 1789376324.7640212,
-    "seen": 1795417095.185088,
-    "ast_hash": "5b9e02c8534be50a5463def553da6c4c",
+    "mtime": 1795824869.0803251,
+    "seen": 1795824907.1208236,
+    "ast_hash": "3bb5fb138c49ded3800965f0f167ffeb",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/Table1FinalStanding.jsx": {
-    "mtime": 1789375608.598752,
-    "seen": 1795417095.1850905,
-    "ast_hash": "1fbaa9eb0941db3f47701d6a7a9f28ed",
+    "mtime": 1795824869.081836,
+    "seen": 1795824907.1208296,
+    "ast_hash": "d8aea338ee701a47647cc2573e9ecd75",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/Table2JudgeSummary.jsx": {
-    "mtime": 1789376283.4829526,
-    "seen": 1795417095.1850934,
-    "ast_hash": "e8e40c80867b40f09d03bb70f1d084a2",
+    "mtime": 1795824869.083412,
+    "seen": 1795824907.1208358,
+    "ast_hash": "88fa9e86e4fc867da484515d8ac56fa5",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/Table3JudgeBreakdowns.jsx": {
@@ -774,15 +774,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/fullscreen/Podium.jsx": {
-    "mtime": 1788828097.5770113,
-    "seen": 1795417095.1851106,
-    "ast_hash": "de4ba155959e016d43c5a269c303e515",
+    "mtime": 1795824869.0863328,
+    "seen": 1795824907.122955,
+    "ast_hash": "803a18e3b25616d5685f35ef207dbc4d",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/fullscreen/RankingsTable.jsx": {
-    "mtime": 1789374823.1309166,
-    "seen": 1795417095.1851137,
-    "ast_hash": "c8285c74ad347c0057039ec023f0007c",
+    "mtime": 1795824869.0863328,
+    "seen": 1795824907.122962,
+    "ast_hash": "24abc44d2a7f0f06d4d919a539843ba9",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/fullscreen/StageBlock.jsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/getOrdinal.jsx": {
-    "mtime": 1781509344.1786518,
-    "seen": 1795417095.185131,
-    "ast_hash": "bb06ee3338d1ca502b9fbf381ba36913",
+    "mtime": 1795824869.096567,
+    "seen": 1795824907.1250217,
+    "ast_hash": "42a8f2d40ec1257fb9cc15580a182f2e",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/index.js": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/JudgeSection.jsx": {
-    "mtime": 1795417030.6573355,
-    "seen": 1795417095.1851585,
-    "ast_hash": "249ffc3daada27d56440da4915050840",
+    "mtime": 1795824869.0976703,
+    "seen": 1795824907.1283727,
+    "ast_hash": "604460ae8ac12c3be7a9d1f32c5f6e02",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/OverviewSection.jsx": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/Scores.jsx": {
-    "mtime": 1789631295.3916578,
-    "seen": 1795417095.1870127,
-    "ast_hash": "eef716b2ce4d3e0251b95f1caf8eac80",
+    "mtime": 1795824869.101704,
+    "seen": 1795824907.1384788,
+    "ast_hash": "680b1ba38629e3a69e17571a1bb7677a",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/AiDebugConsole.jsx": {
@@ -1152,15 +1152,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/scoreboard/RankingsCards.jsx": {
-    "mtime": 1789374816.7466767,
-    "seen": 1795417095.1871972,
-    "ast_hash": "1c362b5524f98aaeb540bdd88376ca04",
+    "mtime": 1795824869.1074173,
+    "seen": 1795824907.1513116,
+    "ast_hash": "14461493a741671bc94897d17bbd1eda",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/scoreboard/RankingsTable.jsx": {
-    "mtime": 1789374816.011175,
-    "seen": 1795417095.1872013,
-    "ast_hash": "d1d69dad0baf5a2b97c5a808af2e5748",
+    "mtime": 1795824869.1091754,
+    "seen": 1795824907.1513202,
+    "ast_hash": "336b2c6a9c443610d229f650c7ce20c4",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/scoreboard/index.js": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "frontend/src/utils/ranks.js": {
-    "mtime": 1788929714.2420008,
-    "seen": 1795417095.1874812,
-    "ast_hash": "88f5292ddbd9cc08dcb92f413183f75b",
+    "mtime": 1795824869.110447,
+    "seen": 1795824907.1688464,
+    "ast_hash": "ef0cddcc3bc406cc97962553ad54364d",
     "semantic_hash": ""
   },
   "frontend/src/utils/schoolPresets.js": {
@@ -1521,6 +1521,12 @@
     "mtime": 1778635407.7219405,
     "seen": 1795417095.187583,
     "ast_hash": "9f75a2081a6a2f00263ff06872b33642",
+    "semantic_hash": ""
+  },
+  "backend/tests/ranking.test.js": {
+    "mtime": 1795824771.7957096,
+    "seen": 1795824907.0935702,
+    "ast_hash": "0eda5865cd70d954be731feaaa423831",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

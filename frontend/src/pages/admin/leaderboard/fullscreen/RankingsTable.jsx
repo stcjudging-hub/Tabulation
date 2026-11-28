@@ -1,7 +1,7 @@
 import { BsCircleFill } from 'react-icons/bs';
 import getMedalStyleFS from '../getMedalStyleFS';
 import { MEDAL_ICONS, MEDAL_LABEL } from './constants.jsx';
-import { formatRank } from '../../../../utils/ranks';
+import { formatRank, medalIndex } from '../../../../utils/ranks';
 
 export default function RankingsTable({ standings, isRankMode, accentColor, textColor }) {
   return (
@@ -35,15 +35,18 @@ export default function RankingsTable({ standings, isRankMode, accentColor, text
       ) : (
         <div>
           {standings.map((c, idx) => {
-            const medalStyle = getMedalStyleFS(idx);
-            const isTop      = idx < 3;
+            // Medal follows the RANK, so contestants tied for 1st both get gold.
+            const medal      = medalIndex(c.rank ?? idx + 1);
+            const medalStyle = getMedalStyleFS(medal);
+            const isTop      = medal < 3;
+            const isLeader   = medal === 0;
             return (
               <div
                 key={c.name}
                 className="flex items-center gap-4 px-5 sm:px-7 py-4 sm:py-5 transition-all"
                 style={{
                   borderBottom: '1px solid rgba(255,255,255,0.06)',
-                  background:   idx === 0 ? `${accentColor}15` : 'transparent',
+                  background:   isLeader ? `${accentColor}15` : 'transparent',
                 }}
               >
                 <div
@@ -51,7 +54,7 @@ export default function RankingsTable({ standings, isRankMode, accentColor, text
                   style={medalStyle}
                 >
                   {isTop
-                    ? <div style={{ filter: 'brightness(1.2)' }}>{MEDAL_ICONS[idx]}</div>
+                    ? <div style={{ filter: 'brightness(1.2)' }}>{MEDAL_ICONS[medal]}</div>
                     : <span className="text-sm font-black">{formatRank(c.rank ?? idx + 1)}</span>
                   }
                 </div>
@@ -59,7 +62,7 @@ export default function RankingsTable({ standings, isRankMode, accentColor, text
                 <div className="flex-1 min-w-0">
                   <p
                     className="font-bold truncate text-sm sm:text-base"
-                    style={{ color: idx === 0 ? accentColor : textColor }}
+                    style={{ color: isLeader ? accentColor : textColor }}
                   >
                     {c.name}
                   </p>
@@ -68,7 +71,7 @@ export default function RankingsTable({ standings, isRankMode, accentColor, text
                       className="text-[10px] font-semibold uppercase tracking-wider mt-0.5"
                       style={{ color: textColor, opacity: 0.3 }}
                     >
-                      {MEDAL_LABEL[idx]}
+                      {MEDAL_LABEL[medal]}{c.tied ? ' (tie)' : ''}
                     </p>
                   )}
                 </div>
@@ -76,7 +79,7 @@ export default function RankingsTable({ standings, isRankMode, accentColor, text
                 <div className="text-right shrink-0">
                   <span
                     className="text-lg sm:text-2xl font-black font-mono"
-                    style={{ color: idx === 0 ? accentColor : textColor }}
+                    style={{ color: isLeader ? accentColor : textColor }}
                   >
                     {isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)}
                   </span>

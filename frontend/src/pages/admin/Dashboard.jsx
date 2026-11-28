@@ -26,7 +26,7 @@ function Dashboard() {
   const [judgeCount,      setJudgeCount]      = useState(3);
   const [calculationType, setCalculationType] = useState("average");
   const [customBase,      setCustomBase]      = useState("average");
-  const [tieBreakMethod,  setTieBreakMethod]  = useState("midrank");
+  const [tieBreakMethod,  setTieBreakMethod]  = useState("shared");
 
   // ── Criteria & Contestants ────────────────────────────────────────────────
   const [criteria,    setCriteria]    = useState([]);
@@ -122,7 +122,7 @@ function Dashboard() {
       setCustomBase(settings.custom_base ?? "average");
       // 'shared' was removed from the UI; fall back to the default so the
       // Tie-Break Method always shows a selectable option.
-      setTieBreakMethod(settings.tie_break_method === 'shared' ? 'midrank' : settings.tie_break_method ?? 'midrank');
+      setTieBreakMethod(['shared', 'midrank', 'sequential'].includes(settings.tie_break_method) ? settings.tie_break_method : 'shared');
       setContestants(
         (rawC || []).map((c) => ({ id: String(c.id), name: c.name, number: c.entry_number }))
       );

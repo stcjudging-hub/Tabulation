@@ -173,13 +173,38 @@ const helpContent = {
   },
   custom: {
     title: 'Custom',
-    description: "Choose a base ranking method (By Average or By Place) and how tied results are assigned ranks. The base method calculates the results; tied-rank handling determines the positions assigned to equal results.",
+    description: "Choose a base ranking method (By Average or By Place) and how true ties are numbered. Equal results are first separated by the criteria tie-breaker (highest-weight criterion first); tied-rank handling only applies when every criterion is also equal.",
     table: {
       headers: ['Contestant', 'Average', 'Rank'],
       rows: [
         [{ v: 'Contestant 1', highlight: true }, '85.00', { v: '1st', highlight: true }],
-        ['Contestant 2', '85.00', 'Assigned using tied-rank handling'],
+        ['Contestant 2', '85.00', 'Criteria tie-breaker, then tied-rank handling'],
         ['Contestant 3', '75.00', '3rd'],
+      ],
+    },
+  },
+  tiebreak: {
+    title: 'How Ties Are Broken',
+    description: "When contestants have the same final result, the system compares their average score on the highest-weight criterion first, then the next-highest criterion, and so on. Only if every criterion is also equal is it a true tie — then the tied-rank handling below decides how the positions are numbered.",
+    table: {
+      headers: ['Contestant', 'Final Avg', 'Talent (40%)', 'Final Rank'],
+      rows: [
+        [{ v: 'Contestant 1', highlight: true }, '88.00', { v: '36.00', highlight: true }, { v: '1st', highlight: true }],
+        ['Contestant 2', '88.00', '34.00', '2nd'],
+        ['Contestant 3', '80.00', '32.00', '3rd'],
+      ],
+    },
+  },
+  shared: {
+    title: 'Shared (Standard)',
+    description: 'Tied contestants share the same position and the next position is skipped. Two contestants tied for 1st are both 1st; the next contestant is 3rd. Applies only to ties that remain after the criteria tie-breaker.',
+    table: {
+      headers: ['Contestant', 'Score', 'Final Rank'],
+      rows: [
+        [{ v: 'Contestant 1', highlight: true }, '90', { v: '1', highlight: true }],
+        [{ v: 'Contestant 2', highlight: true }, '90', { v: '1', highlight: true }],
+        ['Contestant 3', '85', '3'],
+        ['Contestant 4', '70', '4'],
       ],
     },
   },
@@ -198,7 +223,7 @@ const helpContent = {
   },
   sequential: {
     title: 'Sequential',
-    description: 'Tied contestants get consecutive positions instead of sharing. Two contestants tied for 2nd and 3rd receive 2 and 3; the next contestant follows at 4.',
+    description: 'Tied contestants get consecutive positions instead of sharing, ordered by entry number. Two contestants tied for 2nd and 3rd receive 2 and 3; the next contestant follows at 4.',
     table: {
       headers: ['Contestant', 'Score', 'Final Rank'],
       rows: [
@@ -222,6 +247,7 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
   ];
 
   const tieOpts = [
+    { id: 'shared',     title: 'Shared',     desc: 'Tied contestants share the position — e.g. 1, 1, 3, 4.', help: helpContent.shared },
     { id: 'midrank',    title: 'Midrank',    desc: 'Tied contestants share the average position — e.g. 1, 2.5, 2.5, 4.', help: helpContent.midrank },
     { id: 'sequential', title: 'Sequential', desc: 'Tied contestants get consecutive positions — e.g. 1, 2, 3, 4.', help: helpContent.sequential },
   ];
@@ -284,6 +310,10 @@ const JudgesSection = ({ judgeCount, setJudgeCount, calculationType, setCalculat
               onSeeMore={() => setHelp(opt.help)}
             />
           ))}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 10 }}>
+          Ties are broken by the highest-weight criterion first, then the next.{' '}
+          <button onClick={() => setHelp(helpContent.tiebreak)} style={seeMoreBtnStyle}>How ties are broken</button>
         </div>
       </div>
 

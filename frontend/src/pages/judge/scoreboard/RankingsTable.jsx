@@ -1,5 +1,5 @@
 import {rankBadgeColor} from '../../../utils/rankBadeColor'
-import { formatRank } from '../../../utils/ranks'
+import { formatRank, medalIndex } from '../../../utils/ranks'
 export default function RankingsTable({ rankings, compType }) {
   return (
     <table className="hidden md:table w-full text-left">
@@ -17,10 +17,10 @@ export default function RankingsTable({ rankings, compType }) {
         {rankings.map((con, idx) => (
           <tr
             key={con.id ?? idx}
-            className={`transition-colors ${idx === 0 ? 'bg-amber-50 hover:bg-amber-100/60' : 'hover:bg-[#f0fdf6]'}`}
+            className={`transition-colors ${medalIndex(con.rankPosition ?? idx + 1) === 0 ? 'bg-amber-50 hover:bg-amber-100/60' : 'hover:bg-[#f0fdf6]'}`}
           >
             <td className="px-6 py-5">
-              <div className={`w-9 h-9 rounded-sm flex items-center justify-center font-bold text-sm ${rankBadgeColor(idx)}`}>
+              <div className={`w-9 h-9 rounded-sm flex items-center justify-center font-bold text-sm ${rankBadgeColor(medalIndex(con.rankPosition ?? idx + 1))}`}>
                 {formatRank(con.rankPosition ?? idx + 1)}
               </div>
             </td>
@@ -38,7 +38,7 @@ export default function RankingsTable({ rankings, compType }) {
             <td className="px-6 py-5 text-right bg-[#f9fafb]">
               {compType === 'rank' ? (
                 <div className="flex flex-col items-end">
-                  <span className={`text-xl font-extrabold ${idx === 0 ? 'text-[#1B4332]' : 'text-[#14201A]'}`}>
+                  <span className={`text-xl font-extrabold ${medalIndex(con.rankPosition ?? idx + 1) === 0 ? 'text-[#1B4332]' : 'text-[#14201A]'}`}>
                     {formatRank(con.rankPosition)}
                   </span>
                   <span className="text-[9px] font-bold text-[#9ca3af] uppercase tracking-wider">
@@ -47,7 +47,7 @@ export default function RankingsTable({ rankings, compType }) {
                 </div>
               ) : (
                 <div className="flex flex-col items-end">
-                  <span className={`text-xl font-extrabold ${idx === 0 ? 'text-[#1B4332]' : 'text-[#14201A]'}`}>
+                  <span className={`text-xl font-extrabold ${medalIndex(con.rankPosition ?? idx + 1) === 0 ? 'text-[#1B4332]' : 'text-[#14201A]'}`}>
                     {con.total.toFixed(2)}%
                   </span>
                   <span className="text-[9px] font-bold text-[#9ca3af] uppercase tracking-wider">

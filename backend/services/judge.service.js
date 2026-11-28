@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
-const { rankValues, numeric } = require('../utils/ranks');
+const { rankValues, tieMethodsFor, numeric } = require('../utils/ranks');
 const aiModels = require('../ai/ai-models');
 const aiService = require('../ai/ai-service');
 const { buildStaticJudgeTable } = require('./static-judge-table');
@@ -858,6 +858,36 @@ async function submitScores({ judgeId, scores, school_id }) {
     throw new HttpError(400, 'Scores array is empty');
   }
 
+  // Validate every cell before writing anything: the contestant and criterion
+  // must belong to this school and the value must be within 0..criterion max
+  // (the criterion's percentage). Out-of-range values would silently skew the
+  // averages and rankings.
+  const [critRows] = await pool.execute(
+    'SELECT id, name, percentage FROM criteria WHERE school_id = ?',
+    [school_id]
+  );
+  const [contRows] = await pool.execute(
+    'SELECT id FROM contestants WHERE school_id = ?',
+    [school_id]
+  );
+  const critById = new Map(critRows.map((c) => [String(c.id), c]));
+  const contIds = new Set(contRows.map((c) => String(c.id)));
+
+  const clean = [];
+  for (const s of scores) {
+    const crit = critById.get(String(s?.criterionId));
+    if (!crit || !contIds.has(String(s?.contestantId))) {
+      throw new HttpError(400, 'Scores reference a contestant or criterion that no longer exists. Please refresh the page.');
+    }
+    const raw = s.value === '' || s.value == null ? 0 : s.value;
+    const value = Number(raw);
+    const max = numeric(crit.percentage);
+    if (!Number.isFinite(value) || value < 0 || value > max) {
+      throw new HttpError(400, `Invalid score ${raw} for "${crit.name}" — must be between 0 and ${max}.`);
+    }
+    clean.push({ contestantId: Number(s.contestantId), criterionId: Number(s.criterionId), value });
+  }
+
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -866,7 +896,7 @@ async function submitScores({ judgeId, scores, school_id }) {
       VALUES (?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE score_value = VALUES(score_value)
     `;
-    for (const s of scores) {
+    for (const s of clean) {
       await connection.execute(sql, [school_id, judgeId, s.contestantId, s.criterionId, s.value]);
     }
     await connection.commit();
@@ -885,12 +915,10 @@ async function getMyScores(schoolId, judgeId) {
   if (!schoolId) throw new HttpError(400, 'school_id is required');
 
   const [settings] = await pool.execute(
-    'SELECT computation_type, tie_break_method FROM settings WHERE school_id = ? LIMIT 1',
+    'SELECT computation_type, custom_base, tie_break_method FROM settings WHERE school_id = ? LIMIT 1',
     [schoolId]
   );
-  const tieBreak = settings[0]?.computation_type === 'custom'
-    ? (settings[0].tie_break_method || 'midrank')
-    : 'midrank';
+  const { judge: tieBreak } = tieMethodsFor(settings[0] || {});
 
   const [rankings] = await pool.execute(
     `SELECT c.id, c.name, SUM(s.score_value) as total

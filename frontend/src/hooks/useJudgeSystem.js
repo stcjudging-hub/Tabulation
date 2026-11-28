@@ -5,7 +5,7 @@ import { useConfigChange } from '../context/ConfigChangeContext';
 import { getHydra_and_Calcu, sanitizeAiHtml } from './getHydration_and_Calculation';
 import { buildStaticJudgeTable as buildRichStaticTable } from '../utils/judgeTable';
 import { getSchoolId, getJudgeToken } from '../utils/judge';
-import { rankValues, formatRank } from '../utils/ranks';
+import { rankValues, formatRank, tieMethodsFor } from '../utils/ranks';
 import { refreshAccessToken, clearJudgeSession, redirectToLogin } from '../services/session';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
@@ -262,7 +262,7 @@ export const useJudgeSystem = () => {
       .filter(item => item.total > 0)
       .map(item => ({ ...item, value: item.total }));
 
-    rankValues(rows, { method: 'midrank', ascending: false });
+    rankValues(rows, { method: tieMethodsFor(config.settings || {}).judge, ascending: false });
 
     rows.forEach(item => {
       const cell = document.getElementById(`rank-${item.id}`);

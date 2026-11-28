@@ -11,7 +11,7 @@
   "9": "ai-models.js",
   "10": "useJudgeSystem.js",
   "11": "Home.jsx",
-  "12": "fullscreen/constants.jsx",
+  "12": "components/index.js",
   "13": "project.yml",
   "14": "server.js",
   "15": "backend/package.json",
@@ -19,7 +19,7 @@
   "17": "auth.service.js",
   "18": "HttpError",
   "19": "auth.js",
-  "20": "results-summary.service.js",
+  "20": "criteria-ai.service.js",
   "21": "session.service.js",
   "22": "school.controller.js",
   "23": "auth.controller.js",
@@ -30,5 +30,6 @@
   "28": "scripts",
   "29": "React + Vite",
   "30": "getOrdinal.js",
-  "31": "vercel.json"
+  "31": "vercel.json",
+  "32": "email.js"
 }

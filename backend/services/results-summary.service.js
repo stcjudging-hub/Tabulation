@@ -164,8 +164,13 @@ async function gatherFacts(schoolId) {
     judgeCount,
     winners,
     margin,
-    standings: byRank.map((r) => ({ rank: r.rank, name: r.name, value: valueOf(r) })),
+    standings: byRank.map((r) => ({ rank: r.rank, name: r.name, value: valueOf(r), tie_break: r.tie_break || null })),
     ties,
+    // Contestants level on the main value whose order was decided by the
+    // criteria tie-breaker (highest-weight criterion first).
+    tieBreaks: byRank
+      .filter((r) => r.tie_break)
+      .map((r) => ({ rank: r.rank, name: r.name, note: r.tie_break })),
     inconsistent: {
       judgeOutliers: contestantOutliers,
       judgeBias,
@@ -184,7 +189,7 @@ ${JSON.stringify(facts, null, 2)}
 - Write ONE short paragraph of 3 to 6 sentences in clear, friendly, professional language.
 - State the winner(s) by name. If it is a tie, say so plainly.
 - Mention how close the top scores were (use the margin when available).
-- Mention any ties in the standings.
+- Mention any ties in the standings. "ties" are true ties that share a rank. "tieBreaks" lists contestants who had the same score but were separated by the criteria tie-breaker — say which criterion decided it (from the note).
 - If "inconsistent.judgeOutliers" or "inconsistent.judgeBias" are non-empty, briefly note which judge(s)/scores looked inconsistent, in neutral, factual terms. If both are empty, state that no inconsistent scoring was detected.
 - Do NOT use markdown, bullet points, headings, or emojis. Output plain prose only.
   `.trim();

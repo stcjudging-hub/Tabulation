@@ -1,7 +1,7 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
 const aiModels = require('../ai/ai-models');
-const { rankValues, numeric } = require('../utils/ranks');
+const { rankValues, rankWithTieBreakers, tieMethodsFor, numeric, round2 } = require('../utils/ranks');
 const { PRESENCE_WINDOW_HOURS } = require('./session.service');
 const { DEFAULT_PROVIDER, DEFAULT_MODEL, coalesceProvider, coalesceModel } = aiModels;
 const { cacheGetJson, cacheSetJson, cacheDel, cacheDelPattern, CACHE_TTL_SECONDS } = require('../utils/mem-cache');
@@ -96,16 +96,20 @@ async function invalidateSchoolCaches(schoolId, { system = false, ui = true } = 
 // Returns null when the school has no settings row yet, so callers decide
 // how to respond (public route → empty array, protected route → 404).
 //
-// Rank modes:
-//   computation_type = 'average' → rank each contestant's final average
-//                                  (midrank ties).
-//   computation_type = 'rank'    → per-judge ranks are summed; tied totals
-//                                  share a midrank per judge and tied rank-sums
-//                                  share a midrank in the final standings.
-//   computation_type = 'custom'  → base calc = custom_base ('average' or
-//                                  'rank'), ties ranked with
-//                                  tie_break_method ('midrank' | 'shared' |
-//                                  'sequential').
+// Main value:
+//   'average' → final_score = (sum of all criterion scores) / (judges who
+//               scored this contestant). Higher wins.
+//   'rank'    → each judge ranks contestants by their total; total_rank is the
+//               sum of those ranks. Lower wins.
+//   'custom'  → base calc = custom_base ('average' | 'rank').
+//
+// Tie-breaking (all modes): contestants level on the main value are separated
+// by a CRITERIA CASCADE — their average on the highest-weight criterion, then
+// the next, and so on (equal weights → criterion created first). Only if every
+// criterion is also equal is it a true tie, numbered with the active method
+// (shared 1,1,3 by default; custom contests use tie_break_method).
+//
+// All comparisons happen at the 2-decimal precision the UI displays.
 async function computeLeaderboard(schoolId) {
   const [settings] = await pool.execute(
     `SELECT computation_type, custom_base, tie_break_method, judge_count
@@ -116,84 +120,113 @@ async function computeLeaderboard(schoolId) {
 
   if (!settings[0]) return null;
 
-  const s        = settings[0];
-  const base     = s.computation_type === 'custom' ? (s.custom_base || 'average') : s.computation_type;
-  const tieBreak = s.computation_type === 'custom' ? (s.tie_break_method || 'midrank') : 'midrank';
+  const methods = tieMethodsFor(settings[0]);
+
+  const [criteria] = await pool.execute(
+    `SELECT id, name, percentage
+       FROM criteria
+      WHERE school_id = ?
+      ORDER BY percentage DESC, id ASC`,
+    [schoolId]
+  );
+
+  // One raw read; every number below is derived from it in JS so the main
+  // value and the tie-breakers can never disagree.
+  const [rows] = await pool.execute(
+    `SELECT s.judge_id, s.contestant_id, s.criterion_id, s.score_value,
+            c.name, c.entry_number
+       FROM scores      s
+       JOIN contestants c  ON c.id  = s.contestant_id AND c.school_id  = ?
+       JOIN criteria    cr ON cr.id = s.criterion_id  AND cr.school_id = ?
+      WHERE s.school_id = ?`,
+    [schoolId, schoolId, schoolId]
+  );
+
+  const byContestant = new Map();
+  for (const r of rows) {
+    let t = byContestant.get(r.contestant_id);
+    if (!t) {
+      t = {
+        id: r.contestant_id,
+        name: r.name,
+        entry_number: r.entry_number,
+        judges: new Set(),
+        total: 0,
+        perCriterion: new Map(),   // criterion_id → summed score
+        perJudge: new Map(),       // judge_id     → summed score
+      };
+      byContestant.set(r.contestant_id, t);
+    }
+    const v = numeric(r.score_value);
+    const jid = String(r.judge_id);
+    t.judges.add(jid);
+    t.total += v;
+    t.perCriterion.set(r.criterion_id, (t.perCriterion.get(r.criterion_id) || 0) + v);
+    t.perJudge.set(jid, (t.perJudge.get(jid) || 0) + v);
+  }
+
+  const tallies = [...byContestant.values()].map((t) => {
+    const n = t.judges.size || 1;
+    return {
+      ...t,
+      final_score: round2(t.total / n),
+      criterion_averages: criteria.map((cr) => round2((t.perCriterion.get(cr.id) || 0) / n)),
+    };
+  });
+
+  const labels = criteria.map((cr) => `${cr.name} (${numeric(cr.percentage)}%)`);
 
   // ── AVERAGE MODE ─────────────────────────────────────────────────────────
-  // FIX: divide by COUNT(DISTINCT judge_id) instead of the settings judge_count
-  // value. This ensures the average is always correct regardless of how many
-  // judges have actually submitted, and works correctly across all schools.
-  if (base === 'average') {
-    const [results] = await pool.execute(
-      `SELECT c.id, c.name, c.entry_number,
-              SUM(s.score_value) / COUNT(DISTINCT s.judge_id) AS final_score
-       FROM   scores      s
-       JOIN   contestants c ON c.id = s.contestant_id AND c.school_id = ?
-       WHERE  s.school_id = ?
-       GROUP  BY c.id`,
-      [schoolId, schoolId]
+  if (methods.base === 'average') {
+    const ranked = rankWithTieBreakers(
+      tallies.map((t) => ({ ...t, value: t.final_score, tieBreakers: t.criterion_averages })),
+      { ascending: false, method: methods.final, labels }
     );
 
-    const ranked = rankValues(
-      results.map(r => ({ ...r, final_score: numeric(r.final_score), value: numeric(r.final_score) })),
-      { method: tieBreak, ascending: false }
-    );
-
-    return ranked.map(r => ({
-      id:            r.id,
-      name:          r.name,
-      entry_number:  r.entry_number,
-      final_score:   r.final_score,
-      rank:          r.rank,
+    return ranked.map((r) => ({
+      id:           r.id,
+      name:         r.name,
+      entry_number: r.entry_number,
+      final_score:  r.final_score,
+      rank:         r.rank,
+      tied:         r.tied,
+      tie_break:    r.tie_break,
     }));
   }
 
   // ── RANK-SUM MODE ─────────────────────────────────────────────────────────
-  const [rawScores] = await pool.execute(
-    `SELECT s.judge_id, s.contestant_id, c.name,
-            SUM(s.score_value) AS judge_total
-     FROM   scores      s
-     JOIN   contestants c ON c.id = s.contestant_id AND c.school_id = ?
-     WHERE  s.school_id = ?
-     GROUP  BY s.judge_id, s.contestant_id`,
-    [schoolId, schoolId]
+  // Per judge: rank every contestant that judge scored by their judge total.
+  const judgeIds = new Set();
+  tallies.forEach((t) => t.perJudge.forEach((_, jid) => judgeIds.add(jid)));
+
+  const rankSum = new Map(tallies.map((t) => [t.id, 0]));
+  for (const jid of judgeIds) {
+    const list = tallies
+      .filter((t) => t.perJudge.has(jid))
+      .map((t) => ({ id: t.id, value: t.perJudge.get(jid) }));
+    rankValues(list, { method: methods.judge, ascending: false });
+    list.forEach((e) => rankSum.set(e.id, rankSum.get(e.id) + e.rank));
+  }
+
+  const final = rankWithTieBreakers(
+    tallies.map((t) => ({
+      ...t,
+      total_rank: round2(rankSum.get(t.id)),
+      value: rankSum.get(t.id),
+      tieBreakers: t.criterion_averages,
+    })),
+    { ascending: true, method: methods.final, labels }
   );
 
-  const judgeScores = {};
-  rawScores.forEach(s => {
-    if (!judgeScores[s.judge_id]) judgeScores[s.judge_id] = [];
-    judgeScores[s.judge_id].push(s);
-  });
-
-  const finalTallies = {};
-  Object.values(judgeScores).forEach(scores => {
-    // Per judge: rank contestants by total with the active tie-break method,
-    // so tied totals share a midrank instead of getting sequential positions.
-    const ranked = rankValues(
-      scores.map(s => ({ ...s, value: numeric(s.judge_total) })),
-      { method: tieBreak, ascending: false }
-    );
-    ranked.forEach(s => {
-      if (!finalTallies[s.contestant_id]) {
-        finalTallies[s.contestant_id] = { id: s.contestant_id, name: s.name, total_rank: 0 };
-      }
-      finalTallies[s.contestant_id].total_rank += s.rank;
-    });
-  });
-
-  // Final standings: lowest rank-sum wins; equal rank-sums share the next
-  // available midrank so e.g. two tied sums of 3.5 become 1.5 / 1.5 / 3.
-  const final = rankValues(
-    Object.values(finalTallies).map(t => ({ ...t, value: numeric(t.total_rank) })),
-    { method: tieBreak, ascending: true }
-  );
-
-  return final.map(t => ({
+  return final.map((t) => ({
     id:           t.id,
     name:         t.name,
+    entry_number: t.entry_number,
     total_rank:   t.total_rank,
+    final_score:  t.final_score,
     rank:         t.rank,
+    tied:         t.tied,
+    tie_break:    t.tie_break,
   }));
 }
 
@@ -212,12 +245,10 @@ async function getJudgeIds(schoolId) {
 // ── CONTESTANT TOTALS FOR A SINGLE JUDGE ──
 async function getJudgeScores(schoolId, judgeId) {
   const [settings] = await pool.execute(
-    `SELECT computation_type, tie_break_method FROM settings WHERE school_id = ? LIMIT 1`,
+    `SELECT computation_type, custom_base, tie_break_method FROM settings WHERE school_id = ? LIMIT 1`,
     [schoolId]
   );
-  const tieBreak = settings[0]?.computation_type === 'custom'
-    ? (settings[0].tie_break_method || 'midrank')
-    : 'midrank';
+  const { judge: tieMethod } = tieMethodsFor(settings[0] || {});
 
   const [scores] = await pool.execute(
     `SELECT c.id, c.name, c.entry_number, SUM(s.score_value) AS total
@@ -230,7 +261,7 @@ async function getJudgeScores(schoolId, judgeId) {
 
   const ranked = rankValues(
     scores.map(r => ({ ...r, total: numeric(r.total), value: numeric(r.total) })),
-    { method: tieBreak, ascending: false }
+    { method: tieMethod, ascending: false }
   );
 
   return ranked.map(r => ({
@@ -255,7 +286,7 @@ async function resetData(schoolId) {
     await connection.execute(
       `UPDATE settings SET contest_name = '', judge_count = 3, ai_prompt = 'Modern and Professional',
        ai_model = ?, ai_provider = ?,
-       computation_type = 'average', custom_base = 'average', tie_break_method = 'midrank',
+       computation_type = 'average', custom_base = 'average', tie_break_method = 'shared',
        contest_type = 'pageant', is_judge_locked = 0, ui_mode = 'ai'
        WHERE school_id = ?`,
       [DEFAULT_MODEL, DEFAULT_PROVIDER, schoolId]
@@ -360,7 +391,7 @@ async function saveConfig(schoolId, body) {
       ui_mode:          () => ui_mode ?? 'ai',
       computation_type: () => computation_type ?? 'average',
       custom_base:      () => custom_base ?? 'average',
-      tie_break_method: () => tie_break_method ?? 'midrank',
+      tie_break_method: () => tie_break_method ?? 'shared',
       is_judge_locked:  () => is_judge_locked ?? 0,
     };
 
@@ -434,7 +465,7 @@ async function saveConfig(schoolId, body) {
           ui_mode          ?? 'ai',
           computation_type ?? 'average',
           custom_base      ?? 'average',
-          tie_break_method ?? 'midrank',
+          tie_break_method ?? 'shared',
           is_judge_locked  ?? 0,
         ]
       );

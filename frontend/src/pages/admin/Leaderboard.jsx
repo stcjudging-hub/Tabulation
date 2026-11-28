@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import apiClient from '../../services/api';
 import { getSchoolId } from '../../utils/getSchoolId';
-import { rankValues } from '../../utils/ranks';
+import { rankValues, tieMethodsFor } from '../../utils/ranks';
 import { usePresence } from '../../hooks/usePresence';
 import { useConfigChange } from '../../context/ConfigChangeContext';
 import {
@@ -186,7 +186,10 @@ const LeaderBoard = () => {
     const found = list.find(s => s.name === name);
     if (found && found.rank != null) return found.rank;
     // Fallback: compute midrank client-side if the backend hasn't ranked yet.
-    const ranked = rankValues(list.map(s => ({ ...s, value: s.total })));
+    const ranked = rankValues(
+      list.map(s => ({ ...s, value: s.total })),
+      { method: tieMethodsFor(data.settings || {}).judge }
+    );
     const r = ranked.find(s => s.name === name);
     return r ? r.rank : null;
   };
@@ -194,19 +197,21 @@ const LeaderBoard = () => {
   const rankValueOf = (c) => (isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2));
 
   const exportStandingsCSV = () => {
-    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average'];
+    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average', 'Tie Note'];
     const rows    = standings.map((c) => [
       c.rank, c.name,
       isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2),
+      c.tie_break || (c.tied ? 'True tie (all criteria equal)' : ''),
     ]);
     exportToCSV(`${contestName}_standings.csv`, headers, rows);
   };
 
   const exportStandingsXLSX = () => {
-    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average'];
+    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average', 'Tie Note'];
     const rows    = standings.map((c) => [
       c.rank, c.name,
       isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2),
+      c.tie_break || (c.tied ? 'True tie (all criteria equal)' : ''),
     ]);
     exportToXLSX(`${contestName}_standings.xlsx`, { name: 'Final Standings', headers, rows });
   };
