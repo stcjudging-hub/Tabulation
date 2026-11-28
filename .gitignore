@@ -2,3 +2,5 @@
 frontend/.env
 backend/.env
 node_modules/
+# Demo login passwords (plain text) - never commit
+DEMO_CREDENTIALS.md
