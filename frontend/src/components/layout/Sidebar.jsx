@@ -47,7 +47,7 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
   const portalName = sysConfig.portal_name || "CompPortal";
 
   return (
-    <aside className="w-56 shrink-0 flex flex-col bg-[#1B4332] border-r border-white/10 sticky top-0 h-screen overflow-y-auto transition-colors duration-250">
+    <aside aria-label="Admin navigation" className="sidebar-dark w-56 shrink-0 flex flex-col bg-[#1B4332] border-r border-white/10 sticky top-0 h-screen overflow-y-auto transition-colors duration-250">
       {/* ── Logo / Brand ── */}
       <div className="p-4 flex items-center gap-2.5 border-b border-white/10">
         <img
@@ -66,21 +66,14 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
         </div>
       </div>
 
-      {/* ── Badge pill ── */}
-      <div className="px-4 py-2.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#C9A227]/15 text-[#C9A227] border border-[#C9A227]/30">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] animate-pulse" />
-          Administrator
-        </div>
-      </div>
-
       {/* ── Nav items ── */}
-      <nav className="flex-1 px-2.5 pb-3">
+      <nav aria-label="Dashboard sections" className="flex-1 px-2.5 py-3">
         {navItems.map((item) => {
           const active = activeTab === item.id;
           return (
             <button
               key={item.id}
+              aria-current={active ? 'page' : undefined}
               onClick={() => { setActiveNav?.(item.id); navigate('/admin/dashboard?tab=' + item.id); }}
               className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md border mb-0.5 text-[13px] font-semibold cursor-pointer font-inherit transition-all duration-150 ${
                 active
@@ -102,6 +95,7 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
       {/* ── Leaderboard ── */}
       <div className="px-2.5 pb-2">
         <button
+          aria-current={isLeaderboardActive ? 'page' : undefined}
           onClick={() => navigate("/admin/leaderboard")}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md border text-[13px] font-semibold cursor-pointer font-inherit transition-all duration-150 ${
             isLeaderboardActive
@@ -121,6 +115,7 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
       {/* ── History ── */}
       <div className="px-2.5 pb-2">
         <button
+          aria-current={isHistoryActive ? 'page' : undefined}
           onClick={() => navigate("/admin/history")}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md border text-[13px] font-semibold cursor-pointer font-inherit transition-all duration-150 ${
             isHistoryActive
@@ -140,6 +135,7 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
       {/* ── Settings / Profile ── */}
       <div className="px-2.5 pb-2">
         <button
+          aria-current={isSettingsActive ? 'page' : undefined}
           onClick={() => navigate("/admin/settings")}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md border text-[13px] font-semibold cursor-pointer font-inherit transition-all duration-150 ${
             isSettingsActive
@@ -160,6 +156,7 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
       <div className="px-2.5 pb-4">
         <button
           onClick={() => setDark(!dark)}
+          aria-pressed={dark}
           className="w-full flex items-center justify-between px-2.5 py-2.5 rounded-md border border-white/10 bg-white/5 text-white/80 text-[13px] font-medium cursor-pointer font-inherit"
         >
           <span>{dark ? "Dark Mode" : "Light Mode"}</span>

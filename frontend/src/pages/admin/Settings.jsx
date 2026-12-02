@@ -8,7 +8,7 @@ import { USALoader } from '../../components/ui';
 import { useTheme } from '../../context/ThemeContext';
 import apiClient from '../../services/api';
 import Button from '../../components/ui/Button';
-import { isRequired, isStrongPassword, passwordsMatch } from '../../utils/validators';
+import { isRequired, isStrongPassword, passwordPolicyError, passwordsMatch } from '../../utils/validators';
 import {
   ArrowLeft, KeyRound, Save, Check, AlertCircle, Pencil, X,
 } from 'lucide-react';
@@ -83,7 +83,11 @@ export default function SettingsPage() {
         admin_name:        adminName.trim(),
         admin_email:       adminEmail.trim(),
       };
-      if (judgePassword) payload.judge_password = judgePassword;
+      if (judgePassword) {
+        const pwErr = passwordPolicyError(judgePassword);
+        if (pwErr) { setFormMsg({ type: 'error', text: pwErr.replace('Password', 'Judge password') }); return; }
+        payload.judge_password = judgePassword;
+      }
       await apiClient.put('/schools/profile', payload);
       if (judgePassword) {
         await apiClient.post('/schools/profile/judge-password', { judge_password: judgePassword });
@@ -105,7 +109,7 @@ export default function SettingsPage() {
       return;
     }
     if (!isStrongPassword(newPassword)) {
-      setPasswordMsg({ type: 'error', text: 'New password must be at least 8 characters.' });
+      setPasswordMsg({ type: 'error', text: passwordPolicyError(newPassword) });
       return;
     }
     if (!passwordsMatch(newPassword, confirmPassword)) {

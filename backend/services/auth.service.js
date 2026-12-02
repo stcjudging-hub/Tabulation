@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
+const { assertStrongPassword } = require('../utils/password');
 const { sendPasswordResetEmail } = require('../utils/email');
 const sessionService = require('./session.service');
 const { JWT_SECRET, ACCESS_TOKEN_EXPIRES } = require('../config/jwt');
@@ -254,9 +255,7 @@ async function resetPassword({ resetToken, newPassword }) {
     throw new HttpError(400, 'New password is required.');
   }
 
-  if (newPassword.length < 8) {
-    throw new HttpError(400, 'Password must be at least 8 characters.');
-  }
+  assertStrongPassword(newPassword, 'Password');
 
   let payload;
   try {

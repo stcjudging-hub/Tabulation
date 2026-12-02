@@ -165,8 +165,13 @@ async function computeLeaderboard(schoolId) {
     t.perJudge.set(jid, (t.perJudge.get(jid) || 0) + v);
   }
 
+  // Average mode divides by the configured judge count (when set) so a missing
+  // judge counts against the contestant instead of shrinking the denominator.
+  const configuredJudges = Number(settings[0].judge_count) || 0;
+  const useConfigured = methods.base === 'average' && configuredJudges > 0;
+
   const tallies = [...byContestant.values()].map((t) => {
-    const n = t.judges.size || 1;
+    const n = useConfigured ? configuredJudges : (t.judges.size || 1);
     return {
       ...t,
       final_score: round2(t.total / n),
@@ -178,8 +183,14 @@ async function computeLeaderboard(schoolId) {
 
   // ── AVERAGE MODE ─────────────────────────────────────────────────────────
   if (methods.base === 'average') {
+    // Only contestants scored by every judge are ranked (see rank-sum note).
+    const allJudges = new Set();
+    tallies.forEach((t) => t.judges.forEach((j) => allJudges.add(j)));
+    const needed = useConfigured ? configuredJudges : allJudges.size;
+    const complete = tallies.filter((t) => t.judges.size >= needed);
+
     const ranked = rankWithTieBreakers(
-      tallies.map((t) => ({ ...t, value: t.final_score, tieBreakers: t.criterion_averages })),
+      complete.map((t) => ({ ...t, value: t.final_score, tieBreakers: t.criterion_averages })),
       { ascending: false, method: methods.final, labels }
     );
 
@@ -195,21 +206,25 @@ async function computeLeaderboard(schoolId) {
   }
 
   // ── RANK-SUM MODE ─────────────────────────────────────────────────────────
-  // Per judge: rank every contestant that judge scored by their judge total.
+  // Only contestants scored by EVERY participating judge are ranked. A judge
+  // who skipped a contestant would otherwise add 0 to their rank-sum and make
+  // them look better than fully-judged contestants. Incomplete contestants
+  // appear once the remaining judges have scored them.
   const judgeIds = new Set();
   tallies.forEach((t) => t.perJudge.forEach((_, jid) => judgeIds.add(jid)));
 
-  const rankSum = new Map(tallies.map((t) => [t.id, 0]));
+  const complete = tallies.filter((t) => t.perJudge.size === judgeIds.size);
+
+  // Per judge: rank every complete contestant by that judge's total.
+  const rankSum = new Map(complete.map((t) => [t.id, 0]));
   for (const jid of judgeIds) {
-    const list = tallies
-      .filter((t) => t.perJudge.has(jid))
-      .map((t) => ({ id: t.id, value: t.perJudge.get(jid) }));
+    const list = complete.map((t) => ({ id: t.id, value: t.perJudge.get(jid) }));
     rankValues(list, { method: methods.judge, ascending: false });
     list.forEach((e) => rankSum.set(e.id, rankSum.get(e.id) + e.rank));
   }
 
   const final = rankWithTieBreakers(
-    tallies.map((t) => ({
+    complete.map((t) => ({
       ...t,
       total_rank: round2(rankSum.get(t.id)),
       value: rankSum.get(t.id),

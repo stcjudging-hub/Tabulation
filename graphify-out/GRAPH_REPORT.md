@@ -1,33 +1,33 @@
-# Graph Report - tabulation-system  (2026-11-28)
+# Graph Report - tabulation-system  (2026-12-02)
 
 ## Corpus Check
-- 240 files · ~103,872 words
+- 243 files · ~105,504 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 4, .css 2, .example 1)
 
 ## Summary
-- 973 nodes · 2379 edges · 37 communities (32 shown, 5 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 137 edges (avg confidence: 0.85)
+- 992 nodes · 2424 edges · 40 communities (35 shown, 5 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 139 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dab46c88`
+- Built from commit: `2f51bad8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- getSchoolId
-- fullscreen/constants.jsx
+- useJudgeSystem.js
+- math-validation.test.js
 - react
 - db.js
 - judge.service.js
-- leaderboard/index.js
+- Leaderboard.jsx
 - frontend/package.json
 - data.service.js
-- lucide-react
+- ui/index.js
 - ai-models.js
-- useJudgeSystem.js
 - Home.jsx
+- lucide-react
 - components/index.js
 - project.yml
 - server.js
@@ -36,7 +36,7 @@
 - auth.service.js
 - HttpError
 - auth.js
-- criteria-ai.service.js
+- math-validation.test.js
 - session.service.js
 - school.controller.js
 - location.service.js
@@ -45,15 +45,18 @@
 - scripts
 - React + Vite
 - vercel.json
-- email.js
 - Table1FinalStanding.jsx
+- ranking.test.js
+- history.service.js
+- CustomizePanel.jsx
 - src/utils/ranks.js
 - exportService.js
-- main.jsx
+- Podium.jsx
+- criteria-ai.service.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `HttpError` - 65 edges
-2. `react` - 59 edges
+1. `HttpError` - 67 edges
+2. `react` - 61 edges
 3. `lucide-react` - 52 edges
 4. `getSchoolId()` - 33 edges
 5. `pool` - 25 edges
@@ -80,24 +83,24 @@
 - 2-file cycle: `frontend/src/pages/judge/components/DynamicHeaderContent.jsx -> frontend/src/pages/judge/components/index.js -> frontend/src/pages/judge/components/DynamicHeaderContent.jsx`
 - 2-file cycle: `frontend/src/pages/judge/components/HeaderCompact.jsx -> frontend/src/pages/judge/components/index.js -> frontend/src/pages/judge/components/HeaderCompact.jsx`
 - 2-file cycle: `frontend/src/pages/judge/components/HeaderStuctured.jsx -> frontend/src/pages/judge/components/index.js -> frontend/src/pages/judge/components/HeaderStuctured.jsx`
-- 2-file cycle: `frontend/src/pages/school/AddressSection.jsx -> frontend/src/pages/school/index.js -> frontend/src/pages/school/AddressSection.jsx`
-- 2-file cycle: `frontend/src/pages/school/AdminAccountSection.jsx -> frontend/src/pages/school/index.js -> frontend/src/pages/school/AdminAccountSection.jsx`
 - 2-file cycle: `frontend/src/pages/admin/leaderboard/ErrorState.jsx -> frontend/src/pages/admin/leaderboard/index.js -> frontend/src/pages/admin/leaderboard/ErrorState.jsx`
 - 2-file cycle: `frontend/src/pages/admin/leaderboard/ExportAllPanel.jsx -> frontend/src/pages/admin/leaderboard/index.js -> frontend/src/pages/admin/leaderboard/ExportAllPanel.jsx`
+- 2-file cycle: `frontend/src/pages/school/AddressSection.jsx -> frontend/src/pages/school/index.js -> frontend/src/pages/school/AddressSection.jsx`
+- 2-file cycle: `frontend/src/pages/school/AdminAccountSection.jsx -> frontend/src/pages/school/index.js -> frontend/src/pages/school/AdminAccountSection.jsx`
 
-## Communities (37 total, 5 thin omitted)
+## Communities (40 total, 5 thin omitted)
 
-### Community 0 - "getSchoolId"
+### Community 0 - "useJudgeSystem.js"
 Cohesion: 0.06
-Nodes (61): USALoader(), ConfirmModal(), ErrorModal(), ModalShell(), SuccessModal(), themes, WarningModal(), usePresence() (+53 more)
+Nodes (66): ConfigChangeContext, ConfigChangeProvider(), useConfigChange(), authFetch(), ContestContext, ContestProvider(), getAuthToken(), getHydra_and_Calcu() (+58 more)
 
-### Community 1 - "fullscreen/constants.jsx"
-Cohesion: 0.15
-Nodes (18): Confetti(), CONFETTI_PIECES, CONFETTI_COLORS, MEDAL_ICONS, MEDAL_LABEL, PODIUM_HEIGHT, PODIUM_ORDER, STAGE_DEPTH (+10 more)
+### Community 1 - "math-validation.test.js"
+Cohesion: 0.23
+Nodes (18): computeLeaderboard(), getJudgeScores(), getMyScores(), submitScores(), gatherFacts(), round2(), stddev(), assignRanks() (+10 more)
 
 ### Community 2 - "react"
 Cohesion: 0.05
-Nodes (65): EmptyState(), LogoUploadField(), MobileTopBar(), navItems, Sidebar(), Button(), ConfirmDialog(), Modal() (+57 more)
+Nodes (62): App(), LogoUploadField(), MobileTopBar(), navItems, Sidebar(), Button(), AuthContext, AuthProvider() (+54 more)
 
 ### Community 3 - "db.js"
 Cohesion: 0.05
@@ -107,37 +110,37 @@ Nodes (48): caCert, caSource, dns, fs, mysql, normalizePem(), pool, readCaCert()
 Cohesion: 0.07
 Nodes (41): generate(), generationStatus(), waitForGeneration(), stream(), myScores(), myScoresRaw(), renderUICached(), submit() (+33 more)
 
-### Community 5 - "leaderboard/index.js"
-Cohesion: 0.15
-Nodes (12): AiResultsSummary(), Chip(), SparkIcon(), CheckIcon(), DownloadIcon(), ErrorState(), ExportAllPanel(), getOrdinal() (+4 more)
+### Community 5 - "Leaderboard.jsx"
+Cohesion: 0.12
+Nodes (16): EXPORT_FORMATS, AiResultsSummary(), Chip(), SparkIcon(), CheckIcon(), DEFAULT_FS_CONFIG, DownloadIcon(), ErrorState() (+8 more)
 
 ### Community 6 - "frontend/package.json"
 Cohesion: 0.06
-Nodes (49): dependencies, axios@^1.13.6, firebase@^12.11.0, lucide-react@^1.0.1, react@^19.2.4, react-dom@^19.2.4, react-icons@^5.6.0, react-router-dom@^7.13.2 (+41 more)
+Nodes (48): dependencies, axios@^1.13.6, firebase@^12.11.0, lucide-react@^1.0.1, react@^19.2.4, react-dom@^19.2.4, react-router-dom@^7.13.2, xlsx@^0.18.5 (+40 more)
 
 ### Community 7 - "data.service.js"
-Cohesion: 0.05
-Nodes (53): allDataKey(), computeLeaderboard(), getAllData(), getJudgeScores(), getSystemConfig(), invalidateSchoolCaches(), resetData(), saveConfig() (+45 more)
+Cohesion: 0.17
+Nodes (17): allDataKey(), getAllData(), getSystemConfig(), invalidateSchoolCaches(), resetData(), saveSystemConfig(), schoolUiKey(), systemConfigKey() (+9 more)
 
-### Community 8 - "lucide-react"
-Cohesion: 0.09
-Nodes (25): compressImage(), CreateSchoolForm(), handleLogo(), handleSubmit(), setField(), validate(), useLocationData(), AddressSection() (+17 more)
+### Community 8 - "ui/index.js"
+Cohesion: 0.10
+Nodes (25): EmptyState(), ConfirmDialog(), USALoader(), Modal(), ConfirmModal(), ErrorModal(), ModalShell(), SuccessModal() (+17 more)
 
 ### Community 9 - "ai-models.js"
 Cohesion: 0.11
 Nodes (35): assertValidProviderModel(), DEFAULT_MODEL, defaultModelFor(), getProvider(), hasModel(), listModels(), PROVIDER_NAMES, providerLabel() (+27 more)
 
-### Community 10 - "useJudgeSystem.js"
-Cohesion: 0.10
-Nodes (27): getHydra_and_Calcu(), sanitizeAiHtml(), stripDuplicateSelects(), syncRichDisplay(), handleDeleteAllData(), handleSaveData(), loadAllData(), useConnectivity() (+19 more)
-
-### Community 11 - "Home.jsx"
+### Community 10 - "Home.jsx"
 Cohesion: 0.14
 Nodes (17): ContactUsModal(), FeedbackSection(), Footer(), Header(), HeroSection(), ModalShell(), PrivacyPolicyModal(), RoleCard() (+9 more)
 
+### Community 11 - "lucide-react"
+Cohesion: 0.09
+Nodes (25): compressImage(), CreateSchoolForm(), handleLogo(), handleSubmit(), setField(), validate(), useLocationData(), AddressSection() (+17 more)
+
 ### Community 12 - "components/index.js"
-Cohesion: 0.16
-Nodes (18): AiDebugConsole(), Row(), STATUS_COLORS, DynamicHeaderContent(), HeaderElevated(), HeaderCompact(), HeaderStructured(), JudgeHeader() (+10 more)
+Cohesion: 0.14
+Nodes (17): AiDebugConsole(), Row(), STATUS_COLORS, DynamicHeaderContent(), HeaderElevated(), HeaderCompact(), HeaderStructured(), JudgeHeader() (+9 more)
 
 ### Community 13 - "project.yml"
 Cohesion: 0.08
@@ -156,20 +159,20 @@ Cohesion: 0.09
 Nodes (8): historyDetail(), judgeMyScores(), leaderboard(), publicGetAllData(), publicJudgeIds(), publicJudgeScores(), publicLeaderboard(), publicSystemConfig()
 
 ### Community 17 - "auth.service.js"
-Cohesion: 0.17
-Nodes (10): bcrypt, generateResetCode(), judgeLogin(), jwt, login(), refreshSession(), requestPasswordReset(), resetPassword() (+2 more)
+Cohesion: 0.15
+Nodes (15): bcrypt, generateResetCode(), judgeLogin(), jwt, login(), refreshSession(), requestPasswordReset(), touchPresence() (+7 more)
 
 ### Community 18 - "HttpError"
-Cohesion: 0.21
-Nodes (12): getFullscreenConfig(), saveFullscreenConfig(), bcrypt, createSchool(), deleteSchool(), getSchoolById(), getSchoolProfile(), updateAdminPassword() (+4 more)
+Cohesion: 0.20
+Nodes (15): resetPassword(), getFullscreenConfig(), saveFullscreenConfig(), bcrypt, createSchool(), deleteSchool(), getSchoolById(), getSchoolProfile() (+7 more)
 
 ### Community 19 - "auth.js"
 Cohesion: 0.19
 Nodes (8): jwt, requireAuth(), requireJudge(), express, router, express, router, isSessionActive()
 
-### Community 20 - "criteria-ai.service.js"
-Cohesion: 0.70
-Nodes (4): buildPrompt(), extractJson(), normalizeWeights(), suggestCriteria()
+### Community 20 - "math-validation.test.js"
+Cohesion: 0.12
+Nodes (10): assert, dbPath, historyPath, { test }, assert, db, dbPath, historyPath (+2 more)
 
 ### Community 21 - "session.service.js"
 Cohesion: 0.24
@@ -195,25 +198,37 @@ Nodes (5): scripts, migrate, server, start, test
 Cohesion: 0.50
 Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
 
-### Community 32 - "email.js"
-Cohesion: 0.50
-Nodes (6): sendFeedback(), emailShell(), escapeHtml(), sendEmail(), sendFeedbackEmail(), sendPasswordResetEmail()
+### Community 32 - "Table1FinalStanding.jsx"
+Cohesion: 0.19
+Nodes (7): ExportButton(), Table(), getMedalClass(), SectionLabel(), SingleJudgeCard(), Table2JudgeSummary(), Table3JudgeBreakdowns()
 
-### Community 33 - "Table1FinalStanding.jsx"
-Cohesion: 0.23
-Nodes (10): EXPORT_FORMATS, ExportButton(), Table(), FullscreenIcon(), getMedalClass(), SectionLabel(), SingleJudgeCard(), Table1FinalStandings() (+2 more)
+### Community 33 - "ranking.test.js"
+Cohesion: 0.20
+Nodes (7): assert, CRITERIA, db, dbPath, historyPath, PEOPLE, { test }
 
-### Community 34 - "src/utils/ranks.js"
-Cohesion: 0.31
-Nodes (11): RankingsCards(), RankingsTable(), rankBadgeColor(), assignRanks(), formatRank(), medalIndex(), numeric(), rankValues() (+3 more)
-
-### Community 35 - "exportService.js"
-Cohesion: 0.24
-Nodes (11): csvEscape(), exportToCSV(), exportToPNG(), exportToXLSX(), loadHtml2Canvas(), normalizeSheets(), resolveColor(), sanitizeElementForCapture() (+3 more)
-
-### Community 36 - "main.jsx"
+### Community 35 - "history.service.js"
 Cohesion: 0.25
-Nodes (5): App(), AuthContext, AuthProvider(), ConfigChangeProvider(), patchHistoryForSchoolSync()
+Nodes (7): saveConfig(), addHistory(), buildSnapshot(), getHistory(), getHistoryById(), latestUiCache(), parseSnapshot()
+
+### Community 36 - "CustomizePanel.jsx"
+Cohesion: 0.57
+Nodes (4): CustomizePanel(), ColorField(), TextField(), useDebounced()
+
+### Community 39 - "src/utils/ranks.js"
+Cohesion: 0.18
+Nodes (17): Table1FinalStandings(), FooterInfo(), Hero(), IdentityMissing(), RankingsCards(), RankingsTable(), JudgeScoreboard(), JudgeRoutes() (+9 more)
+
+### Community 41 - "exportService.js"
+Cohesion: 0.28
+Nodes (10): csvEscape(), exportToCSV(), exportToPNG(), exportToXLSX(), loadHtml2Canvas(), normalizeSheets(), resolveColor(), sanitizeElementForCapture() (+2 more)
+
+### Community 48 - "Podium.jsx"
+Cohesion: 0.19
+Nodes (15): react-icons@^5.6.0, Confetti(), CONFETTI_PIECES, CONFETTI_COLORS, MEDAL_ICONS, MEDAL_LABEL, PODIUM_HEIGHT, PODIUM_ORDER (+7 more)
+
+### Community 52 - "criteria-ai.service.js"
+Cohesion: 0.70
+Nodes (4): buildPrompt(), extractJson(), normalizeWeights(), suggestCriteria()
 
 ## Knowledge Gaps
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -221,17 +236,17 @@ Nodes (5): App(), AuthContext, AuthProvider(), ConfigChangeProvider(), patchHist
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `getSchoolId`, `Table1FinalStanding.jsx`, `fullscreen/constants.jsx`, `main.jsx`, `leaderboard/index.js`, `frontend/package.json`, `lucide-react`, `useJudgeSystem.js`, `Home.jsx`, `components/index.js`?**
+- **Why does `react` connect `react` to `useJudgeSystem.js`, `CustomizePanel.jsx`, `Leaderboard.jsx`, `frontend/package.json`, `src/utils/ranks.js`, `ui/index.js`, `Home.jsx`, `lucide-react`, `components/index.js`, `Podium.jsx`?**
   _High betweenness centrality (0.104) - this node is a cross-community bridge._
-- **Should `getSchoolId` be split into smaller, more focused modules?**
-  _Cohesion score 0.06404862085086489 - nodes in this community are weakly interconnected._
-- **Why does `HttpError` connect `HttpError` to `email.js`, `db.js`, `judge.service.js`, `data.service.js`, `ai-models.js`, `server.js`, `data.controller.js`, `auth.service.js`, `criteria-ai.service.js`, `school.controller.js`, `location.service.js`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
-- **Should `fullscreen/constants.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14814814814814814 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `components/index.js` to `getSchoolId`, `Table1FinalStanding.jsx`, `react`, `frontend/package.json`, `lucide-react`, `useJudgeSystem.js`, `Home.jsx`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Should `useJudgeSystem.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.06367041198501873 - nodes in this community are weakly interconnected._
+- **Why does `HttpError` connect `HttpError` to `math-validation.test.js`, `history.service.js`, `judge.service.js`, `db.js`, `data.service.js`, `ai-models.js`, `server.js`, `data.controller.js`, `auth.service.js`, `criteria-ai.service.js`, `school.controller.js`, `location.service.js`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.05222286934575811 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.050505050505050504 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `components/index.js` to `useJudgeSystem.js`, `react`, `Leaderboard.jsx`, `frontend/package.json`, `ui/index.js`, `Home.jsx`, `lucide-react`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `db.js` be split into smaller, more focused modules?**
   _Cohesion score 0.050203527815468114 - nodes in this community are weakly interconnected._
+- **Should `judge.service.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.06948051948051948 - nodes in this community are weakly interconnected._

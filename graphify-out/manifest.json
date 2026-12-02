@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/package.json": {
-    "mtime": 1795824869.045824,
-    "seen": 1795824907.074797,
-    "ast_hash": "e0739bb5a9bd970118331c962b1ecc77",
+    "mtime": 1796191994.01273,
+    "seen": 1796192010.6723785,
+    "ast_hash": "c4bb686b6b79b9266ffa04da00ef1de7",
     "semantic_hash": ""
   },
   "backend/routes/ai.routes.js": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "backend/services/auth.service.js": {
-    "mtime": 1789630970.4290454,
-    "seen": 1795417095.1847794,
-    "ast_hash": "79166ed7adc01dbbdce63afe3e1d819e",
+    "mtime": 1796191893.480955,
+    "seen": 1796191933.6522653,
+    "ast_hash": "877bcd8ce5eb186262443295666ea7ff",
     "semantic_hash": ""
   },
   "backend/services/criteria-ai.service.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "backend/services/data.service.js": {
-    "mtime": 1795824869.050054,
-    "seen": 1795824907.089711,
-    "ast_hash": "08802ddfba88eb214696e1e4fbb54911",
+    "mtime": 1796191684.5068572,
+    "seen": 1796191933.6525195,
+    "ast_hash": "81db77cdde4f653d793e7aa0b0be2e6f",
     "semantic_hash": ""
   },
   "backend/services/feedback.service.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "backend/services/school.service.js": {
-    "mtime": 1788857986.1979768,
-    "seen": 1795417095.1848059,
-    "ast_hash": "7c999ccb338e19b6629aa4eac365f7b7",
+    "mtime": 1796191893.479632,
+    "seen": 1796191933.6540744,
+    "ast_hash": "451c3fae6b690517f7694279ecdac8db",
     "semantic_hash": ""
   },
   "backend/services/session.service.js": {
@@ -438,15 +438,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/layout/Sidebar.jsx": {
-    "mtime": 1789796981.1181717,
-    "seen": 1795417095.184928,
-    "ast_hash": "3fd839882f682259ae32a4de7845c6d5",
+    "mtime": 1796192297.4487598,
+    "seen": 1796192362.7617087,
+    "ast_hash": "0f7130dc689c78dbb48520c6e3df62eb",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Button.jsx": {
-    "mtime": 1789375680.072178,
-    "seen": 1795417095.184931,
-    "ast_hash": "324345163bbf326068b32d8a67beb10e",
+    "mtime": 1796192254.8203552,
+    "seen": 1796192362.7617147,
+    "ast_hash": "e999278b11d5aedd8aedb3c0fa2234ad",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/ConfirmDialog.jsx": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Input.jsx": {
-    "mtime": 1789375681.5314362,
-    "seen": 1795417095.1849406,
-    "ast_hash": "64d2a773e863395d426c05ccdc578de1",
+    "mtime": 1796192255.4224205,
+    "seen": 1796192362.7625773,
+    "ast_hash": "d06396809c3efc9b88a1a06b91f7ec81",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Loading.jsx": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Modal.jsx": {
-    "mtime": 1789375674.8972137,
-    "seen": 1795417095.1849468,
-    "ast_hash": "f34e067a299b8fed656339f3cdb227b7",
+    "mtime": 1796192274.5324216,
+    "seen": 1796192362.7630134,
+    "ast_hash": "673e56c8970cabbc79a771da0dc9d168",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/StatusModal.jsx": {
@@ -486,15 +486,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Table.jsx": {
-    "mtime": 1789376311.563188,
-    "seen": 1795417095.1849525,
-    "ast_hash": "4070c93899ea47e8dd38ffd90c26ca23",
+    "mtime": 1796192275.7515824,
+    "seen": 1796192362.7634323,
+    "ast_hash": "89247ae621d87fafdcfd354ee798dbc7",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/index.js": {
-    "mtime": 1789798766.2369986,
-    "seen": 1795417095.1849554,
-    "ast_hash": "7ab6268f59312d48d5f1d06db745cdf7",
+    "mtime": 1796192276.004867,
+    "seen": 1796192362.7634363,
+    "ast_hash": "3b14b5baf9c1668f8b1a4a955387dd7c",
     "semantic_hash": ""
   },
   "frontend/src/context/AuthContext.jsx": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/Auth/ForgotPassword.jsx": {
-    "mtime": 1789374355.96534,
-    "seen": 1795417095.1850233,
-    "ast_hash": "60bf8b21db966b69c648e661d2a0bbab",
+    "mtime": 1796191899.0185957,
+    "seen": 1796191933.6669629,
+    "ast_hash": "9ba3c6acf103a347eddbe1e45dfd1bcb",
     "semantic_hash": ""
   },
   "frontend/src/pages/Auth/JudgeLogin.jsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/Settings.jsx": {
-    "mtime": 1789375772.6962378,
-    "seen": 1795417095.1850424,
-    "ast_hash": "5abe04a4cbe17b9935197643a85c0ba0",
+    "mtime": 1796191893.4826689,
+    "seen": 1796191933.6679888,
+    "ast_hash": "96bcd39449caff59e450e73223931806",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/components/ExplanationModal.jsx": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/Table1FinalStanding.jsx": {
-    "mtime": 1795824869.081836,
-    "seen": 1795824907.1208296,
-    "ast_hash": "d8aea338ee701a47647cc2573e9ecd75",
+    "mtime": 1796192312.2845647,
+    "seen": 1796192362.7934656,
+    "ast_hash": "a8f663b745844e1d83300e85bc8149f3",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/Table2JudgeSummary.jsx": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/getMedalClass.jsx": {
-    "mtime": 1781509344.1766417,
-    "seen": 1795417095.1851249,
-    "ast_hash": "c31c9fe2fdf057bd116e1107ae31d5d8",
+    "mtime": 1796192312.0540187,
+    "seen": 1796192362.801859,
+    "ast_hash": "d8f2ed1a6d4754abd6386cc3fbd0026e",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/getMedalStyleFS.jsx": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/OverviewSection.jsx": {
-    "mtime": 1791961385.3589275,
-    "seen": 1795417095.1851618,
-    "ast_hash": "53995613cdbb27492d7523069b6bfc6b",
+    "mtime": 1796192286.0870826,
+    "seen": 1796192362.8098829,
+    "ast_hash": "c56b582927deb5fc62c6b7ef6e2b5e56",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/sections/SystemConfigSection.jsx": {
@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/public/SchoolRegistration.jsx": {
-    "mtime": 1789374472.1883101,
-    "seen": 1795417095.1872118,
-    "ast_hash": "a52080ecaa1db7eba4666aade2429d10",
+    "mtime": 1796191893.4846773,
+    "seen": 1796191933.6943557,
+    "ast_hash": "1a88577d7ee2f358e2ad00e639e79989",
     "semantic_hash": ""
   },
   "frontend/src/pages/school/AddressSection.jsx": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/school/StrengthBar.jsx": {
-    "mtime": 1788769475.6999135,
-    "seen": 1795417095.1872735,
-    "ast_hash": "a5b565e8674e7af0b4b359303f50b782",
+    "mtime": 1796192102.536072,
+    "seen": 1796192362.8633478,
+    "ast_hash": "848026bc9cb983c54ea92a596a21b65a",
     "semantic_hash": ""
   },
   "frontend/src/pages/school/SubscriptionSection.jsx": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "frontend/src/utils/validators.js": {
-    "mtime": 1789375755.6212134,
-    "seen": 1795417095.1874907,
-    "ast_hash": "4bd56765c4c328478b83030e0c01a9d2",
+    "mtime": 1796191893.4814653,
+    "seen": 1796191933.7012694,
+    "ast_hash": "8ae9ed119292aa4a4239a62edb01e0d8",
     "semantic_hash": ""
   },
   "frontend/vercel.json": {
@@ -1524,9 +1524,27 @@
     "semantic_hash": ""
   },
   "backend/tests/ranking.test.js": {
-    "mtime": 1795824771.7957096,
-    "seen": 1795824907.0935702,
-    "ast_hash": "0eda5865cd70d954be731feaaa423831",
+    "mtime": 1796191684.5522447,
+    "seen": 1796191933.655128,
+    "ast_hash": "9866ae1912eb6051ecece89b056bb65a",
+    "semantic_hash": ""
+  },
+  "backend/tests/math-validation.test.js": {
+    "mtime": 1796191990.39168,
+    "seen": 1796192010.6852698,
+    "ast_hash": "d55ec06f4dbec90ee398a5ac33822c65",
+    "semantic_hash": ""
+  },
+  "backend/utils/password.js": {
+    "mtime": 1796191893.3532927,
+    "seen": 1796191933.656512,
+    "ast_hash": "add681e8d981d004072b103cbbd48a0c",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/ui/Skeleton.jsx": {
+    "mtime": 1796192255.6478045,
+    "seen": 1796192362.7630177,
+    "ast_hash": "1765c6dbcfc2ba59885e63ccfaed1737",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

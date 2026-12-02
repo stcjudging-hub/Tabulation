@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
+const { assertStrongPassword } = require('../utils/password');
 
 // ── CREATE SCHOOL + ADMIN (atomic) ──
 async function createSchool(body) {
@@ -26,9 +27,11 @@ async function createSchool(body) {
     throw new HttpError(400, 'Admin name, email, and password are required.');
   }
 
-  if (!judge_password || judge_password.length < 8) {
-    throw new HttpError(400, 'Judge password is required (minimum 8 characters).');
+  if (!judge_password) {
+    throw new HttpError(400, 'Judge password is required.');
   }
+  assertStrongPassword(admin_password, 'Admin password');
+  assertStrongPassword(judge_password, 'Judge password');
 
   const conn = await pool.getConnection();
   try {
@@ -224,9 +227,7 @@ async function updateJudgePassword(id, password) {
   if (!password) {
     throw new HttpError(400, 'Judge password is required.');
   }
-  if (String(password).length < 8) {
-    throw new HttpError(400, 'Judge password must be at least 8 characters.');
-  }
+  assertStrongPassword(password, 'Judge password');
 
   const hashed = await bcrypt.hash(String(password), 10);
   const [result] = await pool.execute(
@@ -399,9 +400,10 @@ async function updateAdminPassword(admin_id, currentPassword, newPassword) {
   if (!currentPassword) {
     throw new HttpError(400, 'Current password is required.');
   }
-  if (!newPassword || String(newPassword).length < 8) {
-    throw new HttpError(400, 'New password must be at least 8 characters.');
+  if (!newPassword) {
+    throw new HttpError(400, 'New password is required.');
   }
+  assertStrongPassword(newPassword, 'New password');
 
   const [adminRows] = await pool.execute(
     'SELECT id, password FROM admins WHERE id = ? LIMIT 1',

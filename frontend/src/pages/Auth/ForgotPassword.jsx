@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import { USALoader } from '../../components/ui';
+import { passwordPolicyError } from '../../utils/validators';
 
 const BG_IMAGE_SRC = '/img/right-panel.png';
 
@@ -136,6 +137,11 @@ const ForgotPassword = () => {
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
 
+    const pwErr = passwordPolicyError(newPassword);
+    if (pwErr) {
+      setError(pwErr);
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError('Passwords do not match.');
       return;

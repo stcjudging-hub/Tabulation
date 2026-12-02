@@ -77,17 +77,17 @@ const OverviewSection = ({
       {[
         { label: 'Contestants', value: contestants.length, color: 'var(--accent)', bg: 'var(--accent-lt)', border: 'var(--accent-bd)', icon: <Users size={16} /> },
         { label: 'Judges', value: judgeCount, color: 'var(--accent-mid)', bg: 'var(--accent-lt)', border: 'var(--accent-bd)', icon: <Scale size={16} /> },
-        { label: 'Criteria', value: criteria.length, color: 'var(--amber)', bg: '#fffbeb', border: '#fde68a', icon: <ListChecks size={16} /> },
+        { label: 'Criteria', value: criteria.length, color: 'var(--amber)', bg: 'var(--amber-lt)', border: 'var(--amber-bd)', icon: <ListChecks size={16} /> },
         {
           label: 'Weight Total', value: `${totalWeight}%`,
           color: totalWeight === 100 ? 'var(--accent-mid)' : 'var(--red)',
-          bg: totalWeight === 100 ? 'var(--accent-lt)' : '#fff1f2',
-          border: totalWeight === 100 ? 'var(--accent-bd)' : '#fecdd3',
+          bg: totalWeight === 100 ? 'var(--accent-lt)' : 'var(--red-lt)',
+          border: totalWeight === 100 ? 'var(--accent-bd)' : 'var(--red-bd)',
           icon: <PieChart size={16} />,
         },
       ].map(s => (
         <div key={s.label} style={{ background: s.bg, border: `1px solid ${s.border}`, borderRadius: 6, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 5, background: '#fff', border: `1px solid ${s.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: s.color }}>
+          <div style={{ width: 32, height: 32, borderRadius: 5, background: 'var(--surface)', border: `1px solid ${s.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: s.color }}>
             {s.icon}
           </div>
           <div>
@@ -165,17 +165,17 @@ const OverviewSection = ({
     </div>
 
     {/* Danger Zone */}
-    <div style={{ ...card, border: '1px solid #fecdd3', background: '#fff1f2', padding: '16px 20px' }}>
+    <div style={{ ...card, border: '1px solid var(--red-bd)', background: 'var(--red-lt)', padding: '16px 20px' }}>
       <div className="flex items-center gap-2 mb-3">
-        <div style={{ width: 28, height: 28, borderRadius: 5, background: '#ffe4e6', border: '1px solid #fecdd3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <AlertTriangle size={14} style={{ color: '#be123c' }} />
+        <div style={{ width: 28, height: 28, borderRadius: 5, background: 'var(--red-bd)', border: '1px solid var(--red-bd)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <AlertTriangle size={14} style={{ color: 'var(--red)' }} />
         </div>
-        <span className="section-heading" style={{ margin: 0, color: '#9f1239' }}>Danger Zone</span>
+        <span className="section-heading" style={{ margin: 0, color: 'var(--red-strong)' }}>Danger Zone</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#9f1239' }}>Reset Competition Data</div>
-          <div style={{ fontSize: 12, color: '#be123c', marginTop: 3 }}>Clear all scores, criteria, and contestants for a new event.</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--red-strong)' }}>Reset Competition Data</div>
+          <div style={{ fontSize: 12, color: 'var(--red)', marginTop: 3 }}>Clear all scores, criteria, and contestants for a new event.</div>
         </div>
         <button
           onClick={() => setShowDeleteModal(true)}

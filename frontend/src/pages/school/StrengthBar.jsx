@@ -1,7 +1,10 @@
 export default function StrengthBar({ pw }) {
   if (!pw) return null;
-  const checks = [pw.length >= 8, /[A-Z]/.test(pw), /[0-9]/.test(pw), /[^A-Za-z0-9]/.test(pw)];
-  const score = checks.filter(Boolean).length;
+  // Same five rules as utils/validators.js passwordPolicyError; "Strong" only
+  // when every rule is met.
+  const checks = [pw.length >= 8, /[a-z]/.test(pw), /[A-Z]/.test(pw), /[0-9]/.test(pw), /[^A-Za-z0-9\s]/.test(pw) && !/\s/.test(pw)];
+  const met = checks.filter(Boolean).length;
+  const score = met === 5 ? 4 : Math.max(1, met - 1);
   const colorMap = { 0: 'bg-slate-200', 1: 'bg-red-500', 2: 'bg-amber-400', 3: 'bg-emerald-400', 4: 'bg-emerald-700' };
   const labelMap = { 0: '', 1: 'Weak', 2: 'Fair', 3: 'Good', 4: 'Strong' };
   const textMap  = { 0: '', 1: 'text-red-600', 2: 'text-amber-500', 3: 'text-emerald-500', 4: 'text-emerald-700' };

@@ -10,7 +10,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-center w-14 sm:w-20',
       cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-center',
       render: (c, idx) => (
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-sm flex items-center justify-center font-bold text-xs sm:text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
+        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-[var(--radius)] flex items-center justify-center font-bold tabular-nums text-xs sm:text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),
@@ -25,7 +25,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
           <div className="font-bold text-[var(--text1)] text-sm sm:text-lg leading-tight">{c.name}</div>
           {medalIndex(c.rank ?? idx + 1) === 0 && (
             <div className="text-[9px] sm:text-[10px] font-bold text-[var(--amber)] uppercase tracking-wider mt-0.5">
-              🏆 {c.tied ? 'Tied Leader' : 'Current Leader'}
+              {c.tied ? 'Tied Leader' : 'Current Leader'}
             </div>
           )}
           {c.tied && medalIndex(c.rank ?? idx + 1) !== 0 && (
@@ -47,7 +47,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-right',
       cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-right',
       render: (c, idx) => (
-        <span className={`font-mono font-black text-lg sm:text-2xl ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
+        <span className={`font-mono tabular-nums font-extrabold text-lg sm:text-2xl ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
           {isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)}
         </span>
       ),
@@ -68,7 +68,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
           />
           <button
             onClick={onFullscreen}
-            className="flex items-center gap-1.5 bg-[var(--accent)] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-sm hover:opacity-90 transition-all"
+            className="flex items-center gap-1.5 bg-[var(--accent)] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-[var(--radius)] hover:bg-[var(--accent-mid)] transition-colors min-h-[36px]"
           >
             <FullscreenIcon />
             <span className="hidden sm:inline">Fullscreen</span>
@@ -80,7 +80,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
         id="table-standings"
         columns={columns}
         rows={standings}
-        rowKey={(c) => c.name}
+        rowKey={(c) => c.id ?? c.name}
         minWidth="300px"
         emptyMessage="No scores submitted yet."
         rowClassName={(c, idx) => (medalIndex(c.rank ?? idx + 1) === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}

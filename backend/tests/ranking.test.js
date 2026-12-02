@@ -231,3 +231,34 @@ test('no settings row → null', async () => {
   db = { settings: undefined, criteria: [], contestants: [], scores: [] };
   assert.equal(await computeLeaderboard(1), null);
 });
+
+test('rank-sum: contestants not scored by every judge are not ranked yet', async () => {
+  // C1 was judged by J1 only (and was last there). C3 was 2nd on all sheets.
+  load({
+    settings: { computation_type: 'rank' },
+    criteria: CRITERIA, contestants: PEOPLE,
+    sheet: {
+      J1: { 1: [10, 10, 10], 2: [36, 30, 24], 3: [34, 30, 21] },
+      J2: { 2: [36, 30, 24], 3: [34, 30, 21] },
+      J3: { 2: [36, 30, 24], 3: [34, 30, 21] },
+    },
+  });
+  const lb = await computeLeaderboard(1);
+  assert.deepEqual(lb.map((r) => [r.name, r.total_rank, r.rank]), [
+    ['Contestant 2', 3, 1],
+    ['Contestant 3', 6, 2],
+  ]);
+});
+
+test('average: contestants missing a judge are not ranked; denominator is judge_count', async () => {
+  load({
+    settings: { computation_type: 'average', judge_count: 2 },
+    criteria: CRITERIA, contestants: PEOPLE,
+    sheet: {
+      J1: { 1: [40, 35, 25], 2: [36, 30, 24], 3: [34, 30, 21] },
+      J2: { 2: [36, 30, 24], 3: [34, 30, 21] },
+    },
+  });
+  const lb = await computeLeaderboard(1);
+  assert.deepEqual(lb.map((r) => [r.name, r.final_score]), [['Contestant 2', 90], ['Contestant 3', 85]]);
+});

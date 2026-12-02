@@ -9,6 +9,7 @@ import {AdminAccountSection,
 } from '../../pages/school/index'
 import { CALABARZON_REGION_CODE, BATANGAS_PROVINCE_CODE } from '../../utils/schoolPresets'
 import { USALoader } from '../../components/ui';
+import { passwordPolicyError } from '../../utils/validators';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
@@ -241,13 +242,13 @@ export default function CreateSchoolForm() {
     if (!loc.selectedCity)     e.city     = 'Please select a city / municipality.';
     if (!loc.selectedBarangay) e.barangay = 'Please select a barangay.';
     if (!form.judge_password)          e.judge_password = 'Judge password is required.';
-    else if (form.judge_password.length < 8) e.judge_password = 'Minimum 8 characters.';
+    else if (passwordPolicyError(form.judge_password)) e.judge_password = passwordPolicyError(form.judge_password);
     if (!form.admin_name.trim())  e.admin_name  = 'Admin name is required.';
     if (!form.admin_email.trim()) e.admin_email = 'Admin email is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.admin_email))
       e.admin_email = 'Enter a valid email.';
     if (!form.admin_password)          e.admin_password = 'Password is required.';
-    else if (form.admin_password.length < 8) e.admin_password = 'Minimum 8 characters.';
+    else if (passwordPolicyError(form.admin_password)) e.admin_password = passwordPolicyError(form.admin_password);
     if (form.admin_password !== form.admin_confirm)
       e.admin_confirm = 'Passwords do not match.';
     return e;
