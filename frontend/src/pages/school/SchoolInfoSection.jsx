@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Building2, Mail, Phone, Upload, Lock, Eye, EyeOff, ChevronDown } from 'lucide-react';
-import { Field, AddressSection, inputCls, StrengthBar } from './index';
+import { Field, AddressSection, inputCls, StrengthBar, PasswordRequirements } from './index';
 import { SCHOOL_PRESETS } from '../../utils/schoolPresets';
 
 export default function SchoolInfoSection({ form, setField, errors, setErrors, logoRef, handleLogo, loc }) {
@@ -150,6 +150,7 @@ export default function SchoolInfoSection({ form, setField, errors, setErrors, l
             </button>
           </div>
           <StrengthBar pw={form.judge_password} />
+          <PasswordRequirements pw={form.judge_password} />
         </Field>
 
         {/* Address */}

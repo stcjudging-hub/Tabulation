@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Mail, Check, User, Lock, Eye, EyeOff,
 } from 'lucide-react';
-import { inputCls, StrengthBar, Field } from './index';
+import { inputCls, StrengthBar, PasswordRequirements, Field } from './index';
 
 export default function AdminAccountSection({ form, setField, errors }) {
   const [showPw,      setShowPw]      = useState(false);
@@ -72,6 +72,7 @@ export default function AdminAccountSection({ form, setField, errors }) {
               </button>
             </div>
             <StrengthBar pw={form.admin_password} />
+            <PasswordRequirements pw={form.admin_password} />
           </Field>
 
           <Field label="Confirm Password *" icon={Lock} error={errors.admin_confirm}>
