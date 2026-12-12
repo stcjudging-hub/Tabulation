@@ -1,245 +1,133 @@
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useId, useState } from 'react';
+import { AlertCircle, CheckCircle2, ChevronDown } from 'lucide-react';
+
+// Compact, read-only reference table of the configured criteria.
+// Everything is rendered from the `criteria` prop — nothing is hardcoded.
+// In this system a criterion's configured value (`percentage`) is both its
+// maximum points and its weight, so the two columns read from the same field;
+// the totals are computed, never assumed to be 100.
+const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+const TH = {
+  padding: '8px 10px',
+  fontSize: 12,
+  fontWeight: 600,
+  color: '#4B5A4D',
+  background: '#FBFCF9',
+  borderBottom: '1px solid #E1E8DE',
+  whiteSpace: 'nowrap',
+};
+const TD = {
+  padding: '0 10px',
+  height: 38,
+  fontSize: 14,
+  color: '#14201A',
+  borderBottom: '1px solid #EEF2EE',
+  fontVariantNumeric: 'tabular-nums',
+};
 
 export default function CriteriaHeader({ criteria, primary, secondary }) {
+  const [open, setOpen] = useState(true);
+  const panelId = useId();
   if (!criteria?.length) return null;
 
-  const totalWeight = criteria.reduce((sum, c) => sum + Number(c.percentage ?? 0), 0);
-  const roundedTotal = Math.round(totalWeight);
-  const ready = roundedTotal === 100;
+  const weights = criteria.map((c) => Math.max(0, Number(c.percentage ?? 0)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const rounded = Math.round(total);
+  const ready = rounded === 100;
+  const count = criteria.length;
+  const countLabel = `${count} ${count === 1 ? 'criterion' : 'criteria'}`;
 
   return (
-    <div
-      className="w-full rounded-sm sm:rounded-sm mb-4 sm:mb-7 overflow-hidden"
-      style={{
-        background: '#fff',
-        border:     `1px solid ${primary}25`,
-        boxShadow:  `0 8px 30px ${primary}0f`,
-      }}
+    <section
+      aria-labelledby={`${panelId}-title`}
+      className="w-full mb-4 sm:mb-5 overflow-hidden"
+      style={{ background: '#fff', border: `1px solid ${primary}25`, borderRadius: 6 }}
     >
-      {/* ── Title bar (centered) ─────────────────────────────────────── */}
-      <div
-        style={{
-          display:        'flex',
-          alignItems:     'center',
-          justifyContent: 'center',
-          gap:            12,
-          padding:        '14px 28px',
-          borderBottom:   `1px solid ${primary}12`,
-          background:     `linear-gradient(90deg, ${primary}0a, #fff 45%, ${primary}0a)`,
-        }}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex w-full items-center gap-3 text-left"
+        style={{ display: 'flex', alignItems: 'center', width: '100%', padding: '12px 16px', margin: 0, border: 0, background: 'transparent', cursor: 'pointer', font: 'inherit' }}
       >
-        <div
+        <h2
+          id={`${panelId}-title`}
+          style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#14201A', flex: '0 0 auto', lineHeight: 1.3, marginRight: 12 }}
+        >
+          Judging Criteria
+        </h2>
+        <span style={{ fontSize: 13, color: '#6C7A71' }}>
+          {countLabel}
+          {!open && ` · Total weight ${fmt(total)}%`}
+        </span>
+        <span style={{ flex: 1 }} />
+        <ChevronDown
+          size={18}
+          aria-hidden="true"
           style={{
-            width:     8,
-            height:    8,
-            borderRadius: '50%',
-            background:   secondary,
-            boxShadow:    `0 0 0 4px ${secondary}28`,
-            flexShrink:   0,
-            animation:    'pulse 2s infinite',
+            color: '#6C7A71',
+            transition: 'transform 150ms ease',
+            transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',
           }}
         />
-        <span
-          style={{
-            fontSize:      12,
-            fontWeight:    800,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color:         '#4B5A4D',
-          }}
-        >
-          Scoring Criteria
-        </span>
-        <span
-          style={{
-            fontSize:      10,
-            fontWeight:    700,
-            letterSpacing: '0.08em',
-            color:         '#9ca3af',
-            marginTop:     1,
-          }}
-        >
-          · {criteria.length} {
-            criteria.length === 1 ? 'criterion' : 'criteria'
-          }
-        </span>
-      </div>
+        <span className="sr-only">{open ? 'Collapse' : 'Expand'} criteria</span>
+      </button>
 
-      {/* ── Criterion cards ──────────────────────────────────────────── */}
-      <div style={{ padding: '16px 20px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {criteria.map((c, i) => {
-          const weight = Math.max(0, Math.round(Number(c.percentage ?? 0)));
-          const num = String(i + 1).padStart(2, '0');
-          return (
-            <div
-              key={c.id ?? i}
-              style={{
-                background:   `linear-gradient(180deg, #fff, ${primary}04)`,
-                border:       `1px solid ${primary}10`,
-                borderRadius: 6,
-                padding:      '11px 14px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 9 }}>
-                {/* Number chip */}
-                <div
-                  style={{
-                    flexShrink:   0,
-                    width:        30,
-                    height:       30,
-                    borderRadius: 5,
-                    display:      'flex',
-                    alignItems:   'center',
-                    justifyContent: 'center',
-                    background:   `${primary}10`,
-                    border:       `1px solid ${primary}1a`,
-                    color:        primary,
-                    fontSize:     11,
-                    fontWeight:   800,
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
+      {open && (
+        <div id={panelId} style={{ overflowX: 'auto', borderTop: `1px solid ${primary}14` }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 300 }}>
+            <caption className="sr-only">Judging criteria with maximum points and weight</caption>
+            <thead>
+              <tr>
+                <th scope="col" style={{ ...TH, textAlign: 'left', width: 44 }}>No.</th>
+                <th scope="col" style={{ ...TH, textAlign: 'left', minWidth: 110 }}>Criterion</th>
+                <th scope="col" style={{ ...TH, textAlign: 'right', width: '1%' }}>Max Points</th>
+                <th scope="col" style={{ ...TH, textAlign: 'right', width: '1%' }}>Weight</th>
+              </tr>
+            </thead>
+            <tbody>
+              {criteria.map((c, i) => (
+                <tr key={c.id ?? i}>
+                  <td style={{ ...TD, color: '#6C7A71' }}>{String(i + 1).padStart(2, '0')}</td>
+                  <td style={{ ...TD, fontWeight: 500, overflowWrap: 'break-word', minWidth: 110, lineHeight: 1.3, padding: '6px 10px' }}>{c.name}</td>
+                  <td style={{ ...TD, textAlign: 'right' }}>{fmt(weights[i])}</td>
+                  <td style={{ ...TD, textAlign: 'right' }}>{fmt(weights[i])}%</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr style={{ background: `${primary}08` }}>
+                <td style={{ ...TD, borderBottom: 'none' }} />
+                <th
+                  scope="row"
+                  style={{ ...TD, borderBottom: 'none', textAlign: 'left', fontWeight: 600 }}
                 >
-                  {num}
-                </div>
+                  Total
+                </th>
+                <td style={{ ...TD, borderBottom: 'none', textAlign: 'right', fontWeight: 600 }}>{fmt(total)}</td>
+                <td style={{ ...TD, borderBottom: 'none', textAlign: 'right', fontWeight: 600 }}>{fmt(total)}%</td>
+              </tr>
+            </tfoot>
+          </table>
 
-                {/* Name */}
-                <span
-                  style={{
-                    fontSize:   13,
-                    fontWeight: 600,
-                    color:      '#14201A',
-                    minWidth:   0,
-                    overflow:   'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    flex:       1,
-                  }}
-                >
-                  {c.name}
-                </span>
-
-                {/* Max points badge */}
-                <span
-                  style={{
-                    flexShrink:   0,
-                    fontSize:     10,
-                    fontWeight:   700,
-                    letterSpacing: '0.04em',
-                    color:        '#6b7280',
-                    background:   '#f3f4f6',
-                    border:       '1px solid #e5e7eb',
-                    borderRadius: 999,
-                    padding:      '3px 9px',
-                    whiteSpace:   'nowrap',
-                  }}
-                >
-                  Max {weight} pts
-                </span>
-
-                {/* Percentage pill */}
-                <span
-                  style={{
-                    flexShrink:   0,
-                    fontSize:     12,
-                    fontWeight:   800,
-                    color:        primary,
-                    background:   `${primary}0d`,
-                    border:       `1px solid ${primary}22`,
-                    borderRadius: 999,
-                    padding:      '3px 10px',
-                    fontVariantNumeric: 'tabular-nums',
-                    whiteSpace:   'nowrap',
-                  }}
-                >
-                  {weight}%
-                </span>
-              </div>
-
-              {/* Segmented animated bar */}
-              <div
-                style={{
-                  position:    'relative',
-                  width:       '100%',
-                  height:      8,
-                  borderRadius: 999,
-                  overflow:    'hidden',
-                  background:  `${primary}0f`,
-                  backgroundImage:
-                    `repeating-linear-gradient(90deg, ` +
-                    `${primary}0a 0, ${primary}0a 8px, transparent 8px, transparent 14px)`,
-                }}
-              >
-                <div
-                  className="ci-bar-fill"
-                  style={{
-                    height:        '100%',
-                    width:         `${Math.min(weight, 100)}%`,
-                    borderRadius:  999,
-                    background:    `linear-gradient(90deg, ${primary}, ${secondary})`,
-                    boxShadow:     `0 0 10px ${secondary}55`,
-                    position:      'relative',
-                  }}
-                >
-                  <span
-                    style={{
-                      position:  'absolute',
-                      right:     3,
-                      top:       '50%',
-                      transform: 'translateY(-50%)',
-                      width:     4,
-                      height:    4,
-                      borderRadius: '50%',
-                      background: '#fff',
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* ── Footer summary ───────────────────────────────────────────── */}
-      <div
-        style={{
-          display:        'flex',
-          alignItems:     'center',
-          justifyContent: 'space-between',
-          gap:            12,
-          padding:        '12px 20px',
-          borderTop:      `1px solid ${primary}10`,
-          background:     `${primary}05`,
-        }}
-      >
-        <div>
-          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9ca3af' }}>
-            Total Weight
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#14201A', fontVariantNumeric: 'tabular-nums' }}>
-            {roundedTotal}%
+          <div
+            role="status"
+            className="flex items-center gap-2"
+            style={{
+              padding: '8px 16px',
+              fontSize: 13,
+              fontWeight: 500,
+              color: ready ? secondary : '#B45309',
+              borderTop: `1px solid ${primary}14`,
+            }}
+          >
+            {ready ? <CheckCircle2 size={15} aria-hidden="true" /> : <AlertCircle size={15} aria-hidden="true" />}
+            {ready ? 'Ready for judging' : `Total weight is ${fmt(total)}% — ${rounded < 100 ? `${fmt(100 - total)}% short of` : `${fmt(total - 100)}% over`} 100%`}
           </div>
         </div>
-
-        <div
-          style={{
-            display:      'flex',
-            alignItems:   'center',
-            gap:          7,
-            fontSize:     12,
-            fontWeight:   700,
-            padding:      '8px 14px',
-            borderRadius: 999,
-            background:   ready ? `${secondary}12` : '#fffbeb',
-            border:       `1px solid ${ready ? `${secondary}30` : '#fcd34d55'}`,
-            color:        ready ? secondary : '#b45309',
-          }}
-        >
-          {ready ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
-          {ready
-            ? 'Ready for Judging'
-            : `Add ${Math.max(0, 100 - roundedTotal)}% more`}
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }

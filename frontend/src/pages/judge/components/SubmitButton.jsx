@@ -1,12 +1,12 @@
-export default function SubmitButton({ onClick, disabled, primary, complete = true }) {
-  const unfinished = !complete && !disabled;
+export default function SubmitButton({ onClick, disabled, primary, complete = true, missingJudge = false }) {
+  const unfinished = !complete && !disabled && !missingJudge;
 
   return (
     <div className="flex flex-col items-center gap-2">
       <button
         onClick={onClick}
         disabled={disabled}
-        className="w-full sm:w-auto rounded-sm text-sm font-extrabold tracking-widest uppercase transition-all border-none"
+        className="w-full sm:w-auto rounded-sm text-base font-extrabold tracking-widest uppercase transition-all border-none"
         style={{
           fontFamily:  'inherit',
           padding:     '12px 40px',
@@ -22,8 +22,13 @@ export default function SubmitButton({ onClick, disabled, primary, complete = tr
       >
         Submit Scores
       </button>
+      {missingJudge && !disabled && (
+        <span className="text-[13px] font-bold uppercase tracking-widest text-amber-600">
+          Select your judge above to submit
+        </span>
+      )}
       {unfinished && (
-        <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600">
+        <span className="text-[13px] font-bold uppercase tracking-widest text-amber-600">
           Complete all scores to submit
         </span>
       )}

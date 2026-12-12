@@ -179,10 +179,16 @@ export const useJudgeSystem = () => {
   const [dynamicUI,     setDynamicUI]     = useState('');
   const [config,        setConfig]        = useState({ contestants: [], criteria: [], settings: {} });
   const [loading,       setLoading]       = useState(false);
+  // True only while a submit request is in flight. The Submit button follows this,
+  // not `loading`, so a background config/UI refresh can never leave it disabled.
+  const [submitting,    setSubmitting]    = useState(false);
   const [uiRefreshing,  setUiRefreshing]  = useState(false);
   const [waitSeconds,   setWaitSeconds]   = useState(0);
   const [isComplete,    setIsComplete]    = useState(false);
   const [submitConfirm, setSubmitConfirm] = useState({ show: false });
+  // Mirrors submitConfirm.show for async code (catch/finally) that must know whether the
+  // confirmation dialog is currently open without reading a stale closure.
+  const confirmOpenRef = useRef(false);
   const [modal,         setModal]         = useState({ show: false, title: '', message: '', type: 'success' });
 // Kept only as a momentary gate before STEP 2 renders the built-in scoring
   // table. The judge is never left on an endless "being generated" screen —
@@ -598,11 +604,37 @@ export const useJudgeSystem = () => {
   // ── Submit scores ────────────────────────────────────────────────
   const submittingRef = useRef(false);
 
+  const closeConfirm = () => {
+    confirmOpenRef.current = false;
+    setSubmitConfirm({ show: false });
+  };
+
+  // Concise, non-technical message. Server messages are only shown when they read
+  // like a human sentence; transport/stack-style errors fall back to generic copy.
+  const friendlySubmitError = (err) => {
+    const raw = String(err?.message || '');
+    const technical = /fetch|timed? ?out|network|typeerror|econn|undefined|json|\b5\d\d\b/i.test(raw);
+    if (!navigator.onLine || /fetch|timed? ?out|network|econn/i.test(raw)) {
+      return 'Could not reach the server. Your scores are still on this sheet. Check your connection and try again.';
+    }
+    if (raw && raw.length <= 140 && !technical) return raw;
+    return 'Your scores could not be submitted. They are still on this sheet. Please try again.';
+  };
+
+  // Keep the dialog open with an inline error (retry possible); with no dialog,
+  // fall back to the standard error modal.
+  const failSubmit = (err) => {
+    const message = friendlySubmitError(err);
+    if (confirmOpenRef.current) setSubmitConfirm((s) => ({ ...s, error: message }));
+    else showStatus('Error', message, 'error');
+  };
+
   const performSubmit = async () => {
     if (submittingRef.current) return;
-    if (!selectedJudge) return showStatus('Error', 'Please select a judge.', 'error');
+    if (!selectedJudge) { closeConfirm(); return showStatus('Error', 'Please select a judge.', 'error'); }
 
     if (!allScoresFilled()) {
+      closeConfirm();
       return showStatus('Incomplete Scores', 'Please fill in a score for every contestant before submitting.', 'warning');
     }
 
@@ -610,10 +642,12 @@ export const useJudgeSystem = () => {
     const scoreElements = document.querySelectorAll('.score-dropdown');
 
     if (!scoreElements.length) {
+      closeConfirm();
       return showStatus('Error', 'No scores found to submit.', 'error');
     }
 
     submittingRef.current = true;
+    setSubmitting(true);
     setLoading(true);
 
     const scores = Array.from(scoreElements).map(el => {
@@ -647,17 +681,23 @@ export const useJudgeSystem = () => {
         // just landed, so the rankings refresh instead of showing stale data
         // until someone clicks the manual Refresh button.
         try { notifyConfigChanged(); } catch { /* ignore */ }
+        closeConfirm();
         showStatus('Success', 'Scores submitted successfully!', 'success');
+      } else {
+        failSubmit(new Error(data?.error || data?.message || ''));
       }
     } catch (err) {
-      showStatus('Error', err.message || 'Failed to connect to server.', 'error');
+      failSubmit(err);
     } finally {
       submittingRef.current = false;
+      setSubmitting(false);
       setLoading(false);
     }
   };
 
   const cancelSubmit = useCallback(() => {
+    if (submittingRef.current) return;   // never dismiss mid-request
+    confirmOpenRef.current = false;
     setSubmitConfirm({ show: false });
     // Re-hydrate from the local cache so a cancelled review leaves the sheet
     // exactly as the judge left it.
@@ -665,8 +705,8 @@ export const useJudgeSystem = () => {
   }, [restoreScores]);
 
   const confirmSubmit = () => {
-    if (!submitConfirm.show) return;
-    setSubmitConfirm({ show: false });
+    if (!submitConfirm.show || submittingRef.current) return;
+    setSubmitConfirm((s) => ({ ...s, error: '' }));   // dialog stays open while submitting
     performSubmit();
   };
 
@@ -676,7 +716,11 @@ export const useJudgeSystem = () => {
     if (!allScoresFilled()) {
       return showStatus('Incomplete Scores', 'Please complete the scoring before submitting.', 'warning');
     }
-    setSubmitConfirm({ show: true });
+    // Snapshot for the dialog. A score of 0 counts as filled; only the empty placeholder does not.
+    const all = Array.from(document.querySelectorAll('.score-dropdown'));
+    const done = all.filter((el) => el.value !== '' && el.value !== null).length;
+    confirmOpenRef.current = true;
+    setSubmitConfirm({ show: true, completed: done, total: all.length, error: '' });
   };
 
   useEffect(() => {
@@ -692,8 +736,10 @@ export const useJudgeSystem = () => {
     if (!dynamicUI) return;
     // Update Submit Scores availability after the restored sheet is hydrated.
     evaluateCompleteness();
-    const t = setTimeout(() => evaluateCompleteness(), 500);
-    return () => clearTimeout(t);
+    // Hydration of saved scores can finish after the first pass — re-check a few
+    // times so the completion state never stays stale on a fully scored sheet.
+    const timers = [500, 1500, 3500].map(ms => setTimeout(() => evaluateCompleteness(), ms));
+    return () => timers.forEach(clearTimeout);
   }, [dynamicUI, selectedJudge, evaluateCompleteness]);
 
   const updateJudge = useCallback((val) => {
@@ -722,6 +768,7 @@ export const useJudgeSystem = () => {
     dynamicUI,
     config,
     loading,
+    submitting,
     uiRefreshing,
     uiPending,
     waitSeconds,

@@ -17,13 +17,13 @@ export default function CardHeaderStrip({ primary, secondary, selectedJudge }) {
             animation:  'pulse 2s infinite',
           }}
         />
-        <span className="text-xs font-bold tracking-widest uppercase text-[#4B5A4D]">
+        <span className="text-sm font-bold tracking-widest uppercase text-[#4B5A4D]">
           Scoring Terminal
         </span>
       </div>
       {selectedJudge && (
         <span
-          className="text-xs font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full tracking-wide whitespace-nowrap"
+          className="text-sm font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full tracking-wide whitespace-nowrap"
           style={{ background: `${primary}15`, color: primary }}
         >
           Judge {selectedJudge}

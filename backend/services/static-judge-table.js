@@ -20,7 +20,6 @@
 function buildStaticJudgeTable(contestants, criteria, judgeName = 'Judge 1') {
   if (!Array.isArray(contestants) || !Array.isArray(criteria)) return '';
   if (!contestants.length || !criteria.length) return '';
-
   const maxBy = {};
   criteria.forEach(c => {
     if (c && c.id !== undefined && c.id !== null) maxBy[String(c.id)] = Number(c.percentage) || 0;
@@ -33,7 +32,7 @@ function buildStaticJudgeTable(contestants, criteria, judgeName = 'Judge 1') {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() || 'J');
+  const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() || 'J');
 
   // ── Adaptive density ─────────────────────────────────────────────────
   // Few criteria → roomy columns like the current layout. Many criteria →
@@ -43,43 +42,37 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
   const count    = criteria.length;
   const dense    = count >= 6;
   const heavy    = count >= 10;
-  const nameW    = dense ? (heavy ? 140 : 160) : 200;
-  const totW     = dense ? (heavy ? 80  : 88 ) : 100;
-  const rankW    = dense ? (heavy ? 68  : 76 ) : 84;
-  const fixedW   = 60 + nameW + totW + rankW;            // num + name + total + rank
-  const critW    = dense ? Math.max(56, Math.floor((1080 - fixedW) / count)) : 132;
-  const tableMin = 60 + nameW + totW + rankW + critW * count;
-  const ddW      = dense ? Math.max(70, Math.min(76, critW - 6)) : 76;
-  const ddH      = dense ? 32 : 38;
+  const nameW    = dense ? (heavy ? 180 : 200) : 240;
+  const totW     = 112;
+  const rankW    = 96;
+  const numW     = 68;
+  const fixedW   = numW + nameW + totW + rankW;          // num + name + total + rank
+  const critW    = dense ? 124 : 156;
+  const tableMin = fixedW + critW * count;
+  const ddW      = 92;
+  const ddH      = 44;
 
-  const densityCss = dense ? `
+  const densityCss = `
     .sts-table { min-width: ${tableMin}px; }
     .sts-table thead th.sts-col-crit { width: ${critW}px; }
     .sts-table thead th.sts-col-name { width: ${nameW}px; }
     .sts-table thead th.sts-col-tot  { width: ${totW}px; }
     .sts-table thead th.sts-col-rank { width: ${rankW}px; }
-    .sts-table thead th.sts-th { padding: 8px 5px; font-size: 9px; }
-    .sts-crit-name { font-size: 10px; line-height: 1.25; }
-    .sts-weight-track { width: 30px; }
-    .sts-pct { font-size: 9px; }
-    .sts-table tbody td { padding: 7px 5px; font-size: 12px; }
-    .sts-dd-wrap select.score-dropdown { width: ${ddW}px; height: ${ddH}px; padding: 0 22px 0 6px; font-size: 12px; background-position: right 6px center; }
-    .sts-tot-chip { min-width: 46px; height: 26px; font-size: 12px; }
-    .sts-rank-pill { min-width: 26px; height: 26px; font-size: 11px; }
-  ` : '';
+    .sts-table thead th.sts-col-num  { width: ${numW}px; }
+    .sts-dd-wrap select.score-dropdown { width: ${ddW}px; height: ${ddH}px; }
+  `;
 
   const head = criteria.map(c => {
     const pct = Number(c.percentage) || 0;
-    return `<th class="sts-th sts-col-crit">` +
+    return `<th class="sts-th sts-col-crit" title="${escAttr(c.name || '')} — ${pct}%">` +
       `<div class="sts-crit-inner">` +
         `<span class="sts-crit-name">${String(c.name || '')}</span>` +
-        `<div class="sts-weight-track"><div class="sts-weight-fill" style="width:${Math.min(pct, 100)}%"></div></div>` +
         `<span class="sts-pct">${pct}%</span>` +
       `</div>` +
     `</th>`;
   }).join('');
 
-// Native <select> options — highest first so the current percentage is on top,
+  // Native <select> options — highest first so the current percentage is on top,
   // each labelled with its percentage (25 → "25%"), matching the criterion weight.
   const nativeOptionString = (max) => {
     let out = '<option value="" data-placeholder="true">–</option>';
@@ -107,7 +100,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       `<td class="sts-td-num sts-sticky sts-sticky-num"><span class="sts-num-pill">${Number(c.entry_number) || (idx + 1)}</span></td>` +
       `<td class="sts-td-name sts-sticky sts-sticky-name"><span class="sts-name-text">${String(c.name || '')}</span></td>` +
       cells +
-      `<td class="sts-td-tot"><span class="sts-tot-chip" id="total-${c.id}">0</span></td>` +
+      `<td class="sts-td-tot"><span class="sts-tot-chip" id="total-${c.id}">–</span></td>` +
       `<td class="sts-td-rank"><span class="sts-rank-pill" id="rank-${c.id}">–</span></td>` +
       `</tr>`;
   }).join('');
@@ -134,7 +127,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       --c-text: #14201A;
       --c-text-soft: #4B5A4D;
       --c-text-muted: #6C7A71;
-      --r-input: 4px;   /* matches rounded-sm on the login screen */
+      --r-input: 6px;
       --r-md: 10px;
       --r-lg: 14px;
       --r-pill: 999px;
@@ -199,7 +192,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       50% { box-shadow: 0 0 0 5px var(--c-accent-tint); }
     }
     .sts-eyebrow-text {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -207,15 +200,15 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
     }
     .sts-title {
       margin: 0;
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--c-text);
       line-height: 1.25;
     }
     .sts-subtitle {
       margin: 3px 0 0;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--c-text-muted);
     }
@@ -239,8 +232,8 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: linear-gradient(155deg, var(--c-primary) 0%, #0F2A1D 100%);
       color: #FFFFFF;
@@ -249,7 +242,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       line-height: 1;
       flex-shrink: 0;
     }
-.sts-judge-meta {
+    .sts-judge-meta {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -259,14 +252,14 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       text-align: center;
     }
     .sts-judge-label {
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--c-text-muted);
     }
     .sts-judge-name {
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--c-text);
       letter-spacing: 0.01em;
@@ -306,18 +299,18 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       z-index: 3;
       background: var(--c-surface-alt);
       border-bottom: 2px solid var(--c-primary);
-      padding: var(--sp-4) var(--sp-3);
+      padding: var(--sp-3) var(--sp-3);
       text-align: center;
       vertical-align: middle;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--c-text-soft);
     }
-.sts-table thead th.sts-col-name {
-      text-align: center;
-      padding-left: 0;
+    .sts-table thead th.sts-col-name {
+      text-align: left;
+      padding-left: var(--sp-4);
     }
 
     .sts-crit-inner {
@@ -325,21 +318,22 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 2px;
     }
     .sts-crit-name {
       display: block;
       width: 100%;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0;
       text-transform: none;
       color: var(--c-text);
-      word-break: break-word;
+      overflow-wrap: break-word;
       text-align: center;
       line-height: 1.3;
     }
     .sts-weight-track {
+      display: none;
       width: 48px;
       height: 4px;
       border-radius: var(--r-pill);
@@ -352,18 +346,18 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       border-radius: var(--r-pill);
     }
     .sts-pct {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 400;
       letter-spacing: 0.02em;
       color: var(--c-text-muted);
     }
 
     /* ---------- column widths ---------- */
-    .sts-col-num { width: 60px; }
-    .sts-col-name { width: 200px; }
-    .sts-col-crit { width: 132px; }
-    .sts-col-tot { width: 100px; }
-    .sts-col-rank { width: 84px; }
+    .sts-col-num { width: 68px; }
+    .sts-col-name { width: 240px; }
+    .sts-col-crit { width: 156px; }
+    .sts-col-tot { width: 112px; }
+    .sts-col-rank { width: 96px; }
 
     /* ---------- first columns scroll normally (NOT pinned) ----------
        No. and Name used to be horizontally sticky, which fought the phone
@@ -377,11 +371,12 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
     /* ---------- body ---------- */
     .sts-table tbody tr { position: relative; }
     .sts-table tbody td {
-      padding: var(--sp-3) var(--sp-3);
+      padding: 10px var(--sp-3);
+      height: 64px;
       border-bottom: 1px solid var(--c-divider-soft);
       text-align: center;
       vertical-align: middle;
-      font-size: 13px;
+      font-size: 15px;
       color: var(--c-text);
       background: var(--c-surface);
       transition: background-color 0.15s ease;
@@ -397,44 +392,49 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 25px;
-      height: 25px;
-      padding: 0 6px;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
       border-radius: var(--r-pill);
       background: var(--c-input);
-      color: var(--c-text-muted);
-      font-size: 11px;
-      font-weight: 700;
+      color: var(--c-text-soft);
+      font-size: 14.5px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
       line-height: 1;
     }
 
-.sts-td-name {
-      text-align: center;
+    .sts-table tbody td.sts-td-name { text-align: left; }
+    .sts-td-name {
+      text-align: left;
       overflow: hidden;
+      padding-left: var(--sp-4);
     }
     .sts-name-text {
-      display: block;
-      font-weight: 650;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.3;
       color: var(--c-text);
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: break-word;
     }
 
     .sts-tot-chip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 56px;
-      height: 30px;
+      min-width: 68px;
+      height: 38px;
       padding: 0 var(--sp-3);
       border-radius: var(--r-md);
       background: var(--c-primary-tint-strong);
       border: 1px solid rgba(27, 67, 50, 0.12);
       color: var(--c-primary);
-      font-weight: 800;
-      font-size: 13.5px;
+      font-weight: 600;
+      font-size: 17px;
       font-variant-numeric: tabular-nums;
       line-height: 1;
     }
@@ -443,14 +443,14 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 30px;
-      height: 30px;
+      min-width: 38px;
+      height: 38px;
       padding: 0 var(--sp-2);
       border-radius: var(--r-pill);
       background: var(--c-surface);
       color: var(--c-text-soft);
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 500;
       border: 1px solid var(--c-divider);
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -459,7 +459,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
     .sts-rank-pill.sts-rank-2 { background: var(--c-silver-tint); color: #5B6479; border-color: rgba(138,147,166,0.4); }
     .sts-rank-pill.sts-rank-3 { background: var(--c-bronze-tint); color: #8A5A2E; border-color: rgba(180,120,63,0.4); }
 
-/* ---------- score control (real native <select>, styled) ---------- */
+    /* ---------- score control (real native <select>, styled) ---------- */
     .sts-td-stc { text-align: center; }
     .sts-dd-wrap {
       display: flex;
@@ -468,12 +468,13 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       position: relative;
     }
     .sts-dd-wrap select.score-dropdown {
-      width: 76px;
-      height: 38px;
-      padding: 0 28px 0 11px;
+      width: 92px;
+      height: 44px;
+      padding: 0 30px 0 12px;
       font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       color: var(--c-text);
       background: var(--c-input);
       border: 1px solid var(--c-input-border);
@@ -504,6 +505,18 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       background: var(--c-surface);
     }
 
+    /* empty (unscored) vs a real 0: placeholder reads muted, a chosen value is full strength */
+    .sts-dd-wrap select.score-dropdown:has(option[value=""]:checked) { color: var(--c-text-muted); font-weight: 400; }
+    .sts-dd-wrap select.score-dropdown:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+    .sts-dd-wrap select.score-dropdown:disabled { opacity: 0.6; cursor: not-allowed; background-color: var(--c-divider-soft); }
+    .sts-dd-wrap select.score-dropdown[aria-invalid="true"] { border-color: #B42318; box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12); }
+    .sts-table tbody tr:focus-within td { background: var(--c-primary-tint); }
+    .sts-table tbody td.sts-td-tot, .sts-table tbody td.sts-td-rank { border-left: 1px solid var(--c-divider-soft); }
+    @media (prefers-reduced-motion: reduce) {
+      .sts-dot { animation: none; }
+      .sts-table-wrap * { transition: none !important; }
+    }
+
     /* ---------- footer ---------- */
     .sts-footer {
       display: flex;
@@ -513,7 +526,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       padding: var(--sp-3) var(--sp-6);
       background: var(--c-surface-alt);
       border-top: 1px solid var(--c-divider);
-      font-size: 11px;
+      font-size: 13px;
       color: var(--c-text-muted);
     }
     .sts-footer-left {
@@ -529,7 +542,7 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       flex-shrink: 0;
     }
     .sts-footer-badge {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--c-text-muted);
@@ -546,11 +559,11 @@ const initial = escAttr(String(judgeName || 'J').trim().charAt(0).toUpperCase() 
       .sts-table tbody td { padding: var(--sp-2) var(--sp-2); }
       .sts-table thead th.sts-col-name { padding-left: var(--sp-4); }
       .sts-td-name { padding-left: var(--sp-4); }
-.sts-dd-wrap select.score-dropdown {
-        width: 64px;
-        height: 34px;
-        padding: 0 26px 0 9px;
-        font-size: 12px;
+      .sts-dd-wrap select.score-dropdown {
+        width: 84px;
+        height: 44px;
+        padding: 0 28px 0 10px;
+        font-size: 16px;
         background-position: right 9px center;
       }
       .sts-footer { padding: var(--sp-2) var(--sp-4); flex-wrap: wrap; }

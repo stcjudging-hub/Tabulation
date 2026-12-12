@@ -27,14 +27,14 @@ export default function Table({
     <div id={id} className={`bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)] ${className}`}>
       {banner}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm" style={minWidth ? { minWidth: typeof minWidth === 'number' ? `${minWidth}px` : minWidth } : undefined}>
+        <table className="w-full text-base" style={minWidth ? { minWidth: typeof minWidth === 'number' ? `${minWidth}px` : minWidth } : undefined}>
           <thead className="bg-[var(--accent)] text-white">
             <tr>
               {columns.map((col, i) => (
                 <th
                   key={col.key ?? i}
                   scope="col"
-                  className={`text-xs sm:text-[13px] font-medium whitespace-nowrap ${col.headerClass || ''}`}
+                  className={`text-sm sm:text-[15px] font-medium whitespace-nowrap ${col.headerClass || ''}`}
                 >
                   {col.header}
                 </th>

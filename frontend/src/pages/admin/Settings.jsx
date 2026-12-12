@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Sidebar from '../../components/layout/Sidebar';
 import AdminLayout from '../../layouts/AdminLayout';
 import LogoUploadField from '../../components/common/LogoUploadField';
 import { StrengthBar } from '../../pages/school';
 import { USALoader } from '../../components/ui';
-import { useTheme } from '../../context/ThemeContext';
 import apiClient from '../../services/api';
 import Button from '../../components/ui/Button';
 import { isRequired, isStrongPassword, passwordPolicyError, passwordsMatch } from '../../utils/validators';
@@ -15,7 +13,6 @@ import {
 
 export default function SettingsPage() {
   const navigate = useNavigate();
-  const { dark, setDark } = useTheme();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
 
   // ── School profile ──
@@ -140,16 +137,15 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen bg-[var(--bg)]">
-        {!isMobile && <Sidebar activeNav="system" setActiveNav={() => {}} dark={dark} setDark={setDark} />}
-        <main className="flex-1 flex items-center justify-center p-10">
+      <AdminLayout>
+        <div className="flex items-center justify-center p-10">
           <USALoader
             fullScreen={false}
             prompt="Loading settings…"
             background="transparent"
           />
-        </main>
-      </div>
+        </div>
+      </AdminLayout>
     );
   }
 

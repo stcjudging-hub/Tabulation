@@ -1,72 +1,48 @@
-import { useState, useEffect } from 'react';
-import Sidebar from '../components/layout/Sidebar';
+import { useRef } from 'react';
+import { AdminSidebar, MobileSidebar, useSidebar, useInstitutionName } from '../components/layout/sidebar/index.js';
 import { MobileTopBar } from '../components/layout/MobileTopBar';
-import { MobileNavDrawer } from '../pages/admin/sections/sectionRender';
-import { navItems } from '../utils/constants';
 import { useTheme } from '../context/ThemeContext';
+import { useContestContext } from '../context/ContestContext';
 import { usePresence } from '../hooks/usePresence';
 
-
-export default function AdminLayout({
-  activeNav = '',
-  setActiveNav,
-  drawerActiveNav,
-  activeSettings = false,
-  wide = false,
-  children,
-}) {
+// Shared admin workspace: sidebar (rail / expanded / drawer) + content area.
+// Active navigation comes from the router, so pages no longer pass it in
+// (activeNav / setActiveNav / drawerActiveNav / activeSettings are accepted for
+// backwards compatibility and ignored).
+export default function AdminLayout({ wide = false, children }) {
   usePresence('admin');
   const { dark, setDark } = useTheme();
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { contestName } = useContestContext();
+  const institutionName = useInstitutionName();
+  const sb = useSidebar();
+  const openerRef = useRef(null);
 
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 1024);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const shared = {
+    activeItem: sb.activeItem,
+    activeGroupId: sb.activeGroupId,
+    contestName,
+    institutionName,
+    dark,
+    setDark,
+    onNavigate: sb.closeMobile,
+  };
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)]">
-      {/* ── Sidebar: only render on desktop ─────────────────────────── */}
-      {!isMobile && (
-        <Sidebar
-          activeNav={activeNav}
-          setActiveNav={setActiveNav}
-          dark={dark}
-          setDark={setDark}
-        />
-      )}
+      <AdminSidebar collapsed={sb.collapsed} onToggle={sb.toggleCollapsed} {...shared} />
+      <MobileSidebar open={sb.mobileOpen} onClose={sb.closeMobile} openerRef={openerRef} {...shared} />
 
-      {/* ── Mobile slide-in drawer: only render on mobile ───────────── */}
-      {isMobile && (
-        <MobileNavDrawer
-          isOpen={mobileMenuOpen}
-          onClose={() => setMobileMenuOpen(false)}
-          activeNav={drawerActiveNav ?? activeNav}
-          setActiveNav={setActiveNav}
-          navItems={navItems}
-          dark={dark}
-          setDark={setDark}
-          activeSettings={activeSettings}
+      <main className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar
+          title={sb.activeItem?.label}
+          menuOpen={sb.mobileOpen}
+          onOpenMenu={sb.openMobile}
+          menuRef={openerRef}
         />
-      )}
-
-      {/* ── Main content ─────────────────────────────────────────────── */}
-      <main className="flex flex-1 flex-col overflow-y-auto">
-        {isMobile && (
-          <MobileTopBar
-            activeNav={activeNav}
-            navItems={navItems}
-            onOpenMenu={() => setMobileMenuOpen(true)}
-          />
-        )}
 
         <div
-          className={`flex-1 w-full min-w-0 max-w-[1920px] mx-auto ${
+          className={`mx-auto w-full min-w-0 max-w-[1920px] flex-1 px-4 pb-[88px] pt-[72px] md:px-6 md:pb-9 md:pt-9 lg:px-8 2xl:px-10 ${
             wide ? '3xl:max-w-[2560px] 4xl:max-w-[3200px]' : ''
-          } ${
-            isMobile ? 'px-4 pt-[72px] pb-[88px]' : 'px-6 lg:px-8 2xl:px-10 py-9'
           }`}
         >
           {children}

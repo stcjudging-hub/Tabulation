@@ -11,7 +11,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-5 py-3 text-center w-16 sm:w-24',
       cellClass: 'px-3 sm:px-5 py-3 text-center',
       render: (c, idx) => (
-        <div className={`h-8 w-8 rounded-[var(--radius)] flex items-center justify-center font-semibold tabular-nums text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
+        <div className={`h-8 w-8 rounded-[var(--radius)] flex items-center justify-center font-semibold tabular-nums text-base mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),
@@ -25,14 +25,14 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
         const rank = c.rank ?? idx + 1;
         return (
           <div>
-            <div className="font-medium text-[var(--text1)] text-base leading-snug break-words">{c.name}</div>
+            <div className="font-medium text-[var(--text1)] text-lg leading-snug break-words">{c.name}</div>
             {c.tied && (
-              <div className="text-xs font-medium text-[var(--text3)] mt-0.5">
+              <div className="text-sm font-medium text-[var(--text3)] mt-0.5">
                 Tied for {getOrdinal(rank)} place
               </div>
             )}
             {c.tie_break && (
-              <div className="text-xs text-[var(--text3)] mt-0.5">{c.tie_break}</div>
+              <div className="text-sm text-[var(--text3)] mt-0.5">{c.tie_break}</div>
             )}
           </div>
         );
@@ -44,7 +44,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
       headerClass: 'px-3 sm:px-5 py-3 text-right',
       cellClass: 'px-3 sm:px-5 py-3 text-right',
       render: (c, idx) => (
-        <span className={`font-mono tabular-nums font-medium text-base ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
+        <span className={`font-mono tabular-nums font-medium text-lg ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
           {isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)}
         </span>
       ),
@@ -73,7 +73,7 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
             onClick={onFullscreen}
             aria-label="Open fullscreen standings"
             title="Fullscreen"
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--text1)] hover:bg-[var(--accent-lt)] transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-base font-medium text-[var(--text1)] hover:bg-[var(--accent-lt)] transition-colors"
           >
             <FullscreenIcon />
             <span className="hidden sm:inline">Fullscreen</span>

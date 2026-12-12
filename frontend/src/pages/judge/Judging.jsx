@@ -19,6 +19,7 @@ function JudgeTable() {
     dynamicUI,
     config,
     loading,
+    submitting,
     uiRefreshing,
     uiPending,
     waitSeconds,
@@ -110,9 +111,10 @@ function JudgeTable() {
         contestName={contestName}
         contestantCount={config.contestants?.length || 0}
         criteriaCount={config.criteria?.length || 0}
-        submitting={loading}
-        primary={primary}
-        secondary={secondary}
+        completedCount={submitConfirm.completed || 0}
+        totalCount={submitConfirm.total || 0}
+        submitting={submitting}
+        error={submitConfirm.error}
       />
 
       <JudgeHeader
@@ -127,7 +129,7 @@ function JudgeTable() {
 
       <main className="flex-1 w-full px-3 sm:px-6 lg:px-8 2xl:px-10 py-4 sm:py-8 lg:py-10">
 
-        {!loading && !isRichStaticTable && (
+        {!loading && (
           <CriteriaHeader
             criteria={config.criteria}
             primary={primary}
@@ -150,8 +152,9 @@ function JudgeTable() {
         <div className="mt-6 sm:mt-10 flex flex-col items-center gap-3 sm:gap-4 pb-4">
           <SubmitButton
             onClick={submitToDB}
-            disabled={!selectedJudge || loading}
+            disabled={submitting}
             complete={isComplete}
+            missingJudge={!selectedJudge}
             primary={primary}
           />
           <EncryptedBadge secondary={secondary} />

@@ -33,7 +33,7 @@ export function GlobalStyles() {
       .ai-scroll-container::-webkit-scrollbar-thumb  { background: #cbd5e1; border-radius: 999px; }
 
       .ai-rendered-content {
-        font-size: clamp(11px, 1.8vw, 14px);
+        font-size: clamp(13px, 1.9vw, 15px);
         display: block;
         min-width: 100%;
         width: 100%;
@@ -91,13 +91,35 @@ export function GlobalStyles() {
         height: auto !important;
       }
 
+      /* Larger, readable type for the AI-generated scoring table.
+         Scoped away from the built-in .sts-table, which sets its own sizes. */
+      .ai-rendered-content table:not(.sts-table) th {
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+      }
+      .ai-rendered-content table:not(.sts-table) td {
+        font-size: 15px !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      .ai-rendered-content table:not(.sts-table) select.score-dropdown {
+        font-size: 16px !important;
+        min-height: 40px !important;
+        min-width: 80px !important;
+      }
+      .ai-rendered-content table:not(.sts-table) th small,
+      .ai-rendered-content table:not(.sts-table) th span { font-size: 12px !important; }
+
       .scroll-hint { display: none; }
       @media (max-width: 639px) {
         .scroll-hint {
           display: flex;
           align-items: center;
           gap: 4px;
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 700;
           letter-spacing: 0.12em;
           text-transform: uppercase;
