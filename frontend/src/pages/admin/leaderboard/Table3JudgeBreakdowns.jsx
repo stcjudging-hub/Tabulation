@@ -1,10 +1,13 @@
-
 import {SectionLabel,ExportButton,SingleJudgeCard} from './index'
 export default function Table3JudgeBreakdowns({ judgeIds, judgeScores, isRankMode = false, onCSV, onPNG, onXLSX }) {
   return (
-    <section>
-      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <SectionLabel number="03" label="Individual Judge Breakdowns" />
+    <section aria-labelledby="breakdowns-heading">
+      <div className="flex items-start justify-between mb-3 gap-3 flex-wrap">
+        <SectionLabel
+          id="breakdowns-heading"
+          label="Individual Judge Breakdowns"
+          description={isRankMode ? "Each judge's own ranking." : "Each judge's total score per contestant."}
+        />
         <ExportButton
           onExport={(key) => {
             if (key === 'csv') onCSV?.();
@@ -13,7 +16,7 @@ export default function Table3JudgeBreakdowns({ judgeIds, judgeScores, isRankMod
           }}
         />
       </div>
-      <div id="table-judges" className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
+      <div id="table-judges" className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))] items-start">
         {judgeIds.map((judgeId) => {
           // Order by the judge's own rank (works whether or not totals are present).
           const scores = [...(judgeScores[judgeId] || [])].sort(

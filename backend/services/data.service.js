@@ -382,8 +382,9 @@ function snapshotId(rows, criteria) {
 // Previews never persist. This is the ONLY path that changes the method the
 // school's official results use. Custom contests keep their tie policy: only
 // custom_base changes. Original scores are never touched.
-async function setOfficialMode(schoolId, adminId, mode, reason) {
+async function setOfficialMode(schoolId, adminId, mode, reason, expectedPrevious) {
   const calcMode = parseCalcMode(mode);
+  const expected = parseCalcMode(expectedPrevious); // null when omitted; throws 400 if invalid
   if (!calcMode) throw new HttpError(400, "calculation type is required ('average' or 'rank').");
   const note = reason == null ? null : String(reason).trim().slice(0, 255) || null;
 
@@ -399,6 +400,12 @@ async function setOfficialMode(schoolId, adminId, mode, reason) {
     if (!rows[0]) throw new HttpError(404, 'No settings found for this school.');
     const isCustom = rows[0].computation_type === 'custom';
     previous = isCustom ? (rows[0].custom_base || 'average') : (rows[0].computation_type || 'average');
+
+    // Stale-write guard: the admin decided based on the method they SAW as
+    // official. If another admin changed it meanwhile, refuse instead of overwriting.
+    if (expected && expected !== previous) {
+      throw new HttpError(409, 'The official calculation method was changed by someone else. Refresh and review before applying.');
+    }
 
     if (previous === calcMode) {
       await connection.rollback();

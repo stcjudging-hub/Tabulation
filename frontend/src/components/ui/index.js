@@ -1,4 +1,4 @@
-export { default as Loading, USALoader } from './Loading'
+export { default as Loading, USALoader, Spinner, PageLoader, InlineLoader } from './Loading'
 export { default as Button } from './Button'
 export { default as Input } from './Input'
 export { default as ExportButton } from './ExportButton'

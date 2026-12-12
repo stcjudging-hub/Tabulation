@@ -65,9 +65,12 @@ export default function ExportButton({
       <button
         ref={btnRef}
         onClick={toggleOpen}
-        className={`flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--accent-lt)] text-[var(--accent)] font-bold rounded-sm transition-all text-[10px] sm:text-xs px-2.5 py-1.5 sm:px-3 sm:py-2 ${className}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        type="button"
+        className={`flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--accent-lt)] text-[var(--accent)] font-medium rounded-[var(--radius)] transition-colors text-sm px-3 min-h-[36px] ${className}`}
       >
-        <Download size={10} />
+        <Download size={14} aria-hidden="true" />
         {label}
         <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="6 9 12 15 18 9" />
@@ -85,7 +88,7 @@ export default function ExportButton({
           }}
           className="bg-[var(--surface)] border border-[var(--border)] rounded-sm shadow-xl z-50 overflow-hidden"
         >
-          <div className="px-3 py-2 text-[9px] font-bold text-[var(--text3)] uppercase tracking-widest border-b border-[var(--border)]">
+          <div className="px-3 py-2 text-xs font-medium text-[var(--text3)] border-b border-[var(--border)]">
             Export As
           </div>
           {formats.map(({ key, label: fLabel, badge }) => (
@@ -95,9 +98,9 @@ export default function ExportButton({
                 onExport?.(key);
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[var(--text1)] hover:bg-[var(--accent-lt)] transition-colors text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-[var(--text1)] hover:bg-[var(--accent-lt)] transition-colors text-left"
             >
-              <span className="w-7 h-7 bg-[var(--accent-lt)] text-[var(--accent)] rounded flex items-center justify-center font-bold text-[9px] shrink-0">
+              <span className="w-7 h-7 bg-[var(--accent-lt)] text-[var(--accent)] rounded flex items-center justify-center font-semibold text-[10px] shrink-0">
                 {badge}
               </span>
               {fLabel}

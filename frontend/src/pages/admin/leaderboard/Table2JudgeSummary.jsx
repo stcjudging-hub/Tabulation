@@ -1,40 +1,27 @@
-import {SectionLabel,ExportButton,getMedalClass,getOrdinal} from './index'
+import {SectionLabel,ExportButton,getMedalClass} from './index'
 import { formatRank, medalIndex } from '../../../utils/ranks'
 import Table from '../../../components/ui/Table'
 
-export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, judgeCount, getJudgeScore, getJudgeRank, onCSV, onPNG, onXLSX }) {
+// Display only: judge columns are generated from `judgeIds`, so any number of
+// judges/contestants works. The table scrolls inside its own container.
+export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, getJudgeScore, getJudgeRank, onCSV, onPNG, onXLSX }) {
   const judgeColumns = judgeIds.map((judgeId) => ({
     key: `judge-${judgeId}`,
-    header: (
-      <div>
-        <div>Judge {judgeId}</div>
-        <div className="text-[9px] font-normal text-[var(--text3)] normal-case tracking-normal">
-          {isRankMode ? 'Rank' : 'Score'}
-        </div>
-      </div>
-    ),
-    headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center min-w-[90px] sm:min-w-[110px]',
-    cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+    header: `Judge ${judgeId}`,
+    headerClass: 'px-3 sm:px-4 py-3 text-right min-w-[88px]',
+    cellClass: 'px-3 sm:px-4 py-3 text-right',
     render: (c) => {
       // Rank Sum shows each judge's RANK only - raw scores are never rendered.
       if (isRankMode) {
         const rankPos = getJudgeRank(c.name, judgeId);
-        return rankPos !== null ? (
-          <span className={`inline-block text-xs sm:text-sm font-mono font-bold px-1.5 py-0.5 rounded ${rankPos === 1 ? 'bg-[var(--amber-lt)] text-[var(--amber)]' : 'bg-[var(--accent-lt)] text-[var(--accent)]'}`}>
-            {formatRank(rankPos)}
-          </span>
-        ) : (
-          <span className="text-[var(--text3)] font-mono text-xs">—</span>
-        );
+        return rankPos !== null
+          ? <span className="font-mono tabular-nums text-sm font-medium text-[var(--text1)]">{formatRank(rankPos)}</span>
+          : <span className="text-[var(--text3)] font-mono text-sm" aria-label="No score">—</span>;
       }
       const score = getJudgeScore(c.name, judgeId);
-      return score !== null ? (
-        <div className="flex flex-col items-center gap-0.5">
-          <span className="font-mono font-bold text-[var(--text1)] text-xs sm:text-sm">{score.toFixed(2)}</span>
-        </div>
-      ) : (
-        <span className="text-[var(--text3)] font-mono text-xs">—</span>
-      );
+      return score !== null
+        ? <span className="font-mono tabular-nums text-sm text-[var(--text1)]">{score.toFixed(2)}</span>
+        : <span className="text-[var(--text3)] font-mono text-sm" aria-label="No score">—</span>;
     },
   }));
 
@@ -42,10 +29,10 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
     {
       key: 'place',
       header: 'Place',
-      headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center w-12 sm:w-16',
-      cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center',
+      headerClass: 'px-3 sm:px-4 py-3 text-center w-16',
+      cellClass: 'px-3 sm:px-4 py-3 text-center',
       render: (c, idx) => (
-        <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-sm flex items-center justify-center font-bold text-[10px] sm:text-xs mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
+        <div className={`h-7 w-7 rounded-[var(--radius)] flex items-center justify-center font-semibold tabular-nums text-xs mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),
@@ -53,31 +40,30 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
     {
       key: 'name',
       header: 'Contestant',
-      headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-left',
-      cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 font-bold text-[var(--text1)] text-xs sm:text-sm',
+      headerClass: 'px-3 sm:px-4 py-3 text-left min-w-[160px]',
+      cellClass: 'px-3 sm:px-4 py-3 font-medium text-[var(--text1)] text-sm min-w-[160px]',
       value: (c) => c.name,
     },
     ...judgeColumns,
     {
       key: 'final',
-      header: (
-        <div>
-          <div>{isRankMode ? 'Rank Sum' : 'Final Avg'}</div>
-          <div className="text-[9px] font-normal text-[var(--text3)] normal-case tracking-normal">
-            {isRankMode ? 'lower = better' : 'higher = better'}
-          </div>
-        </div>
-      ),
-      headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-right min-w-[90px] sm:min-w-[110px]',
-      cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-right font-mono font-bold text-[var(--accent-mid)] text-xs sm:text-sm',
+      header: isRankMode ? 'Rank Sum' : 'Final Avg',
+      headerClass: 'px-3 sm:px-4 py-3 text-right min-w-[96px]',
+      cellClass: 'px-3 sm:px-4 py-3 text-right font-mono tabular-nums font-medium text-[var(--accent-mid)] text-sm',
       render: (c) => (isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)),
     },
   ];
 
   return (
-    <section>
-      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <SectionLabel number="02" label="Judge Summary Table" />
+    <section aria-labelledby="summary-heading">
+      <div className="flex items-start justify-between mb-3 gap-3 flex-wrap">
+        <SectionLabel
+          id="summary-heading"
+          label="Judge Summary"
+          description={isRankMode
+            ? 'Rank each judge gave each contestant. The last column is the sum of those ranks.'
+            : 'Score each judge gave each contestant. The last column is the average.'}
+        />
         <ExportButton
           onExport={(key) => {
             if (key === 'csv') onCSV?.();
@@ -86,20 +72,15 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
           }}
         />
       </div>
-      <p className="text-[10px] sm:text-xs text-[var(--text3)] mb-3 -mt-1">
-        {isRankMode
-          ? "Shows the rank each judge gives each contestant. Final column is the sum of those ranks."
-          : "Shows each judge's score total. Final column is the average across all judges."}
-      </p>
 
       <Table
         id="table-summary"
         columns={columns}
         rows={standings}
         rowKey={(c) => c.name}
-        minWidth={Math.max(380, 180 + Math.max(judgeIds.length, 1) * 120)}
+        minWidth={Math.max(380, 280 + Math.max(judgeIds.length, 1) * 96)}
         emptyMessage="No scores submitted yet."
-        rowClassName={(c, idx) => (idx === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}
+        rowClassName={(c, idx) => (medalIndex(c.rank ?? idx + 1) === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}
       />
     </section>
   );

@@ -85,7 +85,7 @@ exports.suggestCriteria = async (req, res) => {
 
 // ── AI RESULTS SUMMARY (protected; narrates the computed standings) ──
 exports.resultsSummary = async (req, res) => {
-  res.json(await resultsSummaryService.summarize(req.school_id));
+  res.json(await resultsSummaryService.summarize(req.school_id, req.body?.mode));
 };
 
 exports.systemConfig = async (req, res) => {
@@ -125,7 +125,7 @@ exports.results = async (req, res) => {
 
 exports.setOfficialMode = async (req, res) => {
   res.json(await dataService.setOfficialMode(
-    req.school_id, req.admin.admin_id, req.body?.mode, req.body?.reason
+    req.school_id, req.admin.admin_id, req.body?.mode, req.body?.reason, req.body?.expected_previous
   ));
 };
 

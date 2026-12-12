@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import apiClient from '../../../services/api';
+import { Spinner } from '../../../components/ui/Loading';
 
 const SparkIcon = ({ size = 13 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -24,7 +25,7 @@ const Chip = ({ tone = 'default', children }) => {
 // Generates a plain-language report from the computed standings on demand.
 // The backend computes all facts (winners, margin, ties, inconsistent judges)
 // and only asks the LLM to narrate them, so nothing here is fabricated.
-export default function AiResultsSummary() {
+export default function AiResultsSummary({ mode, snapshot }) {
   const [loading, setLoading] = useState(false);
   const [report, setReport]   = useState(null);
   const [error, setError]     = useState('');
@@ -34,7 +35,7 @@ export default function AiResultsSummary() {
     setLoading(true);
     setError('');
     try {
-      const res = await apiClient.post('/results-summary', {});
+      const res = await apiClient.post('/results-summary', { mode });
       if (!res?.summary) throw new Error('The AI returned an empty summary.');
       setReport(res);
       setAt(new Date());
@@ -46,52 +47,53 @@ export default function AiResultsSummary() {
   };
 
   const facts = report?.facts || {};
+  const label = (m) => (m === 'rank' ? 'Rank Sum' : 'Average');
+  // A summary describes ONE result set; flag it when the page now shows another.
+  const outdated = !!report && (
+    (report.mode && mode && report.mode !== mode) ||
+    (report.snapshot && snapshot && report.snapshot !== snapshot)
+  );
   const hasIssues = (facts.inconsistent?.judgeOutliers?.length || 0) > 0
     || (facts.inconsistent?.judgeBias?.length || 0) > 0;
 
   return (
-    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-sm overflow-hidden">
-
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-mid)] px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white/10 rounded-sm flex items-center justify-center shrink-0">
-            <SparkIcon size={14} />
-          </div>
-          <div className="min-w-0">
-            <div className="text-white font-bold text-sm">AI Results Summary</div>
-            <div className="text-white/50 text-[10px] hidden sm:block">Plain-language report of the computed results</div>
-          </div>
+    <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)]">
+      <div className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-[var(--text1)]">AI Results Summary</h2>
+          <p className="text-sm text-[var(--text3)]">Generate a summary of the competition results.</p>
         </div>
         <button
+          type="button"
           onClick={generate}
           disabled={loading}
-          className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-            loading ? 'bg-white/20 text-white/70 cursor-wait' : 'bg-white text-[var(--accent)] hover:opacity-90'
-          }`}
+          aria-busy={loading}
+          className="shrink-0 inline-flex items-center gap-2 min-h-[36px] px-4 rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent)] text-sm font-medium text-white hover:bg-[var(--accent-mid)] transition-colors disabled:opacity-70 disabled:cursor-wait"
         >
-          {loading ? 'Writing…' : report ? 'Regenerate' : 'Generate summary'}
+          {loading && <Spinner size="sm" className="!border-white/40 !border-t-white" />}
+          {loading ? 'Generating summary…' : report ? 'Regenerate' : 'Generate Summary'}
         </button>
       </div>
 
       {error && (
-        <div className="px-4 sm:px-6 py-3 text-xs font-semibold text-[#b91c1c] bg-[#fee2e2] border-t border-[#fca5a5]">
-          {error}
+        <div role="alert" className="px-4 sm:px-5 py-3 text-sm text-[var(--red-strong)] bg-[var(--red-lt)] border-t border-[var(--red-bd)] flex items-center justify-between gap-3 flex-wrap">
+          <span>{error}</span>
+          <button type="button" onClick={generate} disabled={loading} className="font-medium underline underline-offset-2 disabled:opacity-60">Retry</button>
         </div>
-      )}
-
-      {!report && !error && !loading && (
-        <div className="px-4 sm:px-6 py-5 text-xs text-[var(--text3)]">
-          Generate a short report describing the winners, how close the scores were, any ties, and scores flagged as inconsistent.
-        </div>
-      )}
-
-      {loading && !report && (
-        <div className="px-4 sm:px-6 py-5 text-xs text-[var(--text3)]">Analyzing the standings…</div>
       )}
 
       {report && (
-        <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
+        <div className="px-4 sm:px-5 py-4 border-t border-[var(--border)] flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface2)] px-2.5 py-1 font-medium text-[var(--text2)]">
+              {label(report.mode)}{report.isOfficial === false ? ' (preview)' : ' (official)'}
+            </span>
+            {outdated && (
+              <span role="status" className="rounded-full border border-[var(--amber-bd)] bg-[var(--amber-lt)] px-2.5 py-1 font-medium text-[var(--amber)]">
+                Outdated: results changed since this was generated. Regenerate to update.
+              </span>
+            )}
+          </div>
           <p className="text-sm leading-relaxed text-[var(--text1)] whitespace-pre-wrap">{report.summary}</p>
 
           <div className="flex flex-wrap gap-2 pt-1">
@@ -118,12 +120,12 @@ export default function AiResultsSummary() {
           </div>
 
           {at && (
-            <div className="text-[10px] text-[var(--text3)]">
+            <div className="text-xs text-[var(--text3)]">
               Generated at {at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} — regenerate after new scores arrive.
             </div>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

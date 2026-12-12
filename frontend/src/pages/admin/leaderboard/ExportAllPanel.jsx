@@ -1,121 +1,91 @@
-import  { useState,  } from 'react';
-import {DownloadIcon, CheckIcon} from './index'
+import { useEffect, useRef, useState } from 'react';
+import { DownloadIcon } from './index';
+
+const TABLES = [
+  { key: 'standings', label: 'Final Standings' },
+  { key: 'summary',   label: 'Judge Summary' },
+  { key: 'judges',    label: 'Judge Breakdowns' },
+];
+const FORMATS = [
+  { val: 'csv',  label: 'CSV spreadsheet' },
+  { val: 'xlsx', label: 'Excel workbook' },
+  { val: 'png',  label: 'Image (PNG)' },
+];
+
+// "Export Data" button that opens a compact panel. Table/format selection and
+// the onExportAll(selected, format) contract are unchanged.
 export default function ExportAllPanel({ onExportAll }) {
   const [selected, setSelected] = useState({ standings: true, summary: true, judges: true });
   const [format,   setFormat]   = useState('csv');
   const [open,     setOpen]     = useState(false);
+  const rootRef = useRef(null);
 
-  const toggle      = (key) => setSelected(s => ({ ...s, [key]: !s[key] }));
-  const anySelected = Object.values(selected).some(Boolean);
+  const toggle      = (key) => setSelected((s) => ({ ...s, [key]: !s[key] }));
   const countSel    = Object.values(selected).filter(Boolean).length;
+  const anySelected = countSel > 0;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false); };
+    const onKey  = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
 
   return (
-    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-sm overflow-hidden">
-
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-mid)] px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white/10 rounded-sm flex items-center justify-center shrink-0">
-            <DownloadIcon size={13} />
-          </div>
-          <div className="min-w-0">
-            <div className="text-white font-bold text-sm">Export Data</div>
-            <div className="text-white/50 text-[10px] hidden sm:block">Choose tables and format to download</div>
-          </div>
-        </div>
-        <button
-          onClick={() => setOpen(o => !o)}
-          className="text-white/60 hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-1 shrink-0"
-        >
-          {open ? 'Collapse' : 'Expand'}
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-            style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </button>
-      </div>
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--accent)] hover:bg-[var(--accent-lt)] transition-colors"
+      >
+        <DownloadIcon size={14} />
+        Export Data
+      </button>
 
       {open && (
-        <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-5">
-
-          {/* Table + Format row */}
-          <div className="flex flex-col sm:flex-row gap-5">
-
-            {/* Table selection */}
-            <div className="flex-1">
-              <div className="text-[10px] font-bold text-[var(--text3)] uppercase tracking-widest mb-3">Select Tables</div>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { key: 'standings', label: '01 · Final Standings' },
-                  { key: 'summary',   label: '02 · Judge Summary' },
-                  { key: 'judges',    label: '03 · Judge Breakdowns' },
-                ].map(({ key, label }) => (
-                  <button
-                    key={key}
-                    onClick={() => toggle(key)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-sm border text-xs font-bold transition-all ${
-                      selected[key]
-                        ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
-                        : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text3)] hover:border-[var(--accent)]'
-                    }`}
-                  >
-                    <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${selected[key] ? 'border-white bg-white' : 'border-current'}`}>
-                      {selected[key] && (
-                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12"/>
-                        </svg>
-                      )}
-                    </div>
-                    {label}
-                  </button>
-                ))}
-              </div>
+        <div
+          role="dialog"
+          aria-label="Export data"
+          className="absolute left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-md)] lg:left-auto lg:right-0"
+        >
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-[var(--text2)]">Tables</legend>
+            <div className="space-y-1.5">
+              {TABLES.map(({ key, label }) => (
+                <label key={key} className="flex min-h-[32px] cursor-pointer items-center gap-2 text-sm text-[var(--text1)]">
+                  <input type="checkbox" checked={selected[key]} onChange={() => toggle(key)} className="h-4 w-4 accent-[var(--accent)]" />
+                  {label}
+                </label>
+              ))}
             </div>
+          </fieldset>
 
-            {/* Format */}
-            <div className="sm:w-44">
-              <div className="text-[10px] font-bold text-[var(--text3)] uppercase tracking-widest mb-3">Format</div>
-              <div className="flex flex-row sm:flex-col gap-2">
-                {[
-                  { val: 'csv',  label: 'CSV Spreadsheet', badge: 'CSV',  color: 'bg-[var(--accent-lt)] text-[var(--accent)]' },
-                  { val: 'xlsx', label: 'Excel Workbook',  badge: 'XLSX', color: 'bg-[var(--green-lt)] text-[var(--green)]' },
-                  { val: 'png',  label: 'Image (PNG)',     badge: 'PNG',  color: 'bg-[var(--accent-lt)] text-[var(--accent)]' },
-                ].map(({ val, label, badge, color }) => (
-                  <button
-                    key={val}
-                    onClick={() => setFormat(val)}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-sm border text-xs font-semibold transition-all text-left ${
-                      format === val
-                        ? 'border-[var(--accent)] bg-[var(--accent-lt)] text-[var(--accent)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text3)] hover:border-[var(--accent)]'
-                    }`}
-                  >
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${color}`}>{badge}</span>
-                    <span className="hidden sm:inline">{label}</span>
-                    <span className="sm:hidden">{badge}</span>
-                    {format === val && <CheckIcon size={11} />}
-                  </button>
-                ))}
-              </div>
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-sm font-medium text-[var(--text2)]">Format</legend>
+            <div className="space-y-1.5">
+              {FORMATS.map(({ val, label }) => (
+                <label key={val} className="flex min-h-[32px] cursor-pointer items-center gap-2 text-sm text-[var(--text1)]">
+                  <input type="radio" name="export-format" checked={format === val} onChange={() => setFormat(val)} className="h-4 w-4 accent-[var(--accent)]" />
+                  {label}
+                </label>
+              ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* Footer row */}
-          <div className="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="text-xs text-[var(--text3)]">
-              {countSel} table{countSel !== 1 ? 's' : ''} selected · {format.toUpperCase()}
-            </div>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+            <span className="text-xs text-[var(--text3)]">{countSel} selected · {format.toUpperCase()}</span>
             <button
+              type="button"
               disabled={!anySelected}
-              onClick={() => onExportAll(selected, format)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-sm transition-all w-full sm:w-auto justify-center ${
-                anySelected
-                  ? 'bg-[var(--accent)] text-white hover:opacity-90 shadow-sm'
-                  : 'bg-[var(--border)] text-[var(--text3)] cursor-not-allowed'
-              }`}
+              onClick={() => { onExportAll(selected, format); setOpen(false); }}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-[var(--radius)] bg-[var(--accent)] text-sm font-medium text-white hover:bg-[var(--accent-mid)] transition-colors disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--text3)]"
             >
-              <DownloadIcon size={13} />
-              Export Selected
+              <DownloadIcon size={14} />
+              Export
             </button>
           </div>
         </div>

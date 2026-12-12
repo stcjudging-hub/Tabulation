@@ -1,16 +1,17 @@
-import {SectionLabel,ExportButton,FullscreenIcon, getMedalClass} from './index'
+import {SectionLabel,ExportButton,FullscreenIcon, getMedalClass, getOrdinal} from './index'
 import { formatRank, medalIndex } from '../../../utils/ranks'
 import Table from '../../../components/ui/Table'
 
+// Primary result section. Display only: ranks, ties and scores come from the server.
 export default function Table1FinalStandings({ standings, isRankMode, onFullscreen, onCSV, onPNG, onXLSX }) {
   const columns = [
     {
       key: 'rank',
       header: 'Rank',
-      headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-center w-14 sm:w-20',
-      cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-center',
+      headerClass: 'px-3 sm:px-5 py-3 text-center w-16 sm:w-24',
+      cellClass: 'px-3 sm:px-5 py-3 text-center',
       render: (c, idx) => (
-        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-[var(--radius)] flex items-center justify-center font-bold tabular-nums text-xs sm:text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
+        <div className={`h-8 w-8 rounded-[var(--radius)] flex items-center justify-center font-semibold tabular-nums text-sm mx-auto ${getMedalClass(medalIndex(c.rank ?? idx + 1))}`}>
           {formatRank(c.rank ?? idx + 1)}
         </div>
       ),
@@ -18,36 +19,32 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
     {
       key: 'name',
       header: 'Contestant',
-      headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-left',
-      cellClass: 'px-3 sm:px-6 py-3 sm:py-5',
-      render: (c, idx) => (
-        <div>
-          <div className="font-bold text-[var(--text1)] text-sm sm:text-lg leading-tight">{c.name}</div>
-          {medalIndex(c.rank ?? idx + 1) === 0 && (
-            <div className="text-[9px] sm:text-[10px] font-bold text-[var(--amber)] uppercase tracking-wider mt-0.5">
-              {c.tied ? 'Tied Leader' : 'Current Leader'}
-            </div>
-          )}
-          {c.tied && medalIndex(c.rank ?? idx + 1) !== 0 && (
-            <div className="text-[9px] sm:text-[10px] font-bold text-[var(--text3)] uppercase tracking-wider mt-0.5">
-              Tied
-            </div>
-          )}
-          {c.tie_break && (
-            <div className="text-[9px] sm:text-[10px] font-semibold text-[var(--text3)] mt-0.5">
-              {c.tie_break}
-            </div>
-          )}
-        </div>
-      ),
+      headerClass: 'px-3 sm:px-5 py-3 text-left',
+      cellClass: 'px-3 sm:px-5 py-3 min-w-[160px]',
+      render: (c, idx) => {
+        const rank = c.rank ?? idx + 1;
+        return (
+          <div>
+            <div className="font-medium text-[var(--text1)] text-base leading-snug break-words">{c.name}</div>
+            {c.tied && (
+              <div className="text-xs font-medium text-[var(--text3)] mt-0.5">
+                Tied for {getOrdinal(rank)} place
+              </div>
+            )}
+            {c.tie_break && (
+              <div className="text-xs text-[var(--text3)] mt-0.5">{c.tie_break}</div>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'score',
       header: isRankMode ? 'Rank Sum' : 'Final Average',
-      headerClass: 'px-3 sm:px-6 py-3 sm:py-4 text-right',
-      cellClass: 'px-3 sm:px-6 py-3 sm:py-5 text-right',
+      headerClass: 'px-3 sm:px-5 py-3 text-right',
+      cellClass: 'px-3 sm:px-5 py-3 text-right',
       render: (c, idx) => (
-        <span className={`font-mono tabular-nums font-extrabold text-lg sm:text-2xl ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
+        <span className={`font-mono tabular-nums font-medium text-base ${medalIndex(c.rank ?? idx + 1) === 0 ? 'text-[var(--accent-mid)]' : 'text-[var(--text1)]'}`}>
           {isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2)}
         </span>
       ),
@@ -55,9 +52,14 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
   ];
 
   return (
-    <section>
-      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <SectionLabel number="01" label="Official Final Standings" />
+    <section aria-labelledby="standings-heading">
+      <div className="flex items-start justify-between mb-3 gap-3 flex-wrap">
+        <SectionLabel
+          id="standings-heading"
+          label="Official Final Standings"
+          count={`${standings.length} contestant${standings.length !== 1 ? 's' : ''}`}
+          description={isRankMode ? 'Ranked by rank sum. Lowest total wins.' : 'Ranked by average score. Highest average wins.'}
+        />
         <div className="flex items-center gap-2 shrink-0">
           <ExportButton
             onExport={(key) => {
@@ -67,8 +69,11 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
             }}
           />
           <button
+            type="button"
             onClick={onFullscreen}
-            className="flex items-center gap-1.5 bg-[var(--accent)] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-[var(--radius)] hover:bg-[var(--accent-mid)] transition-colors min-h-[36px]"
+            aria-label="Open fullscreen standings"
+            title="Fullscreen"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--text1)] hover:bg-[var(--accent-lt)] transition-colors"
           >
             <FullscreenIcon />
             <span className="hidden sm:inline">Fullscreen</span>
@@ -81,19 +86,9 @@ export default function Table1FinalStandings({ standings, isRankMode, onFullscre
         columns={columns}
         rows={standings}
         rowKey={(c) => c.id ?? c.name}
-        minWidth="300px"
+        minWidth="320px"
         emptyMessage="No scores submitted yet."
         rowClassName={(c, idx) => (medalIndex(c.rank ?? idx + 1) === 0 ? 'bg-[var(--amber-lt)] hover:bg-[var(--amber-lt)]' : '')}
-        banner={
-          <div className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-mid)] px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between flex-wrap gap-2">
-            <span className="text-white/80 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
-              {standings.length} Contestant{standings.length !== 1 ? 's' : ''}
-            </span>
-            <span className="text-white/80 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
-              {isRankMode ? 'Lower rank sum wins' : 'Higher score wins'}
-            </span>
-          </div>
-        }
       />
     </section>
   );

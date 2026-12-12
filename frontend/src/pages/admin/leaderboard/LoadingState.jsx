@@ -1,5 +1,5 @@
-import { USALoader } from '../../../components/ui';
+import { PageLoader } from '../../../components/ui/Loading';
 
 export default function LoadingState() {
-  return <USALoader fullScreen prompt="Fetching results…" />;
+  return <PageLoader fullScreen prompt="Loading results…" background="var(--bg)" />;
 }

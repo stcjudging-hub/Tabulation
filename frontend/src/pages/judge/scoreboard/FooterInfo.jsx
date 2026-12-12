@@ -12,12 +12,6 @@ function FooterInfo({ compType }) {
             : 'Average System: Higher percentage = better performance.'}
         </span>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <div className="w-2 h-2 bg-[#2D6A4F] rounded-full animate-pulse" />
-        <span className="text-[10px] font-bold text-[#4B5A4D] uppercase tracking-widest">
-          Synchronized
-        </span>
-      </div>
     </div>
   );
 }

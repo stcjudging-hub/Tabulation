@@ -1,143 +1,77 @@
 import React from 'react';
 
-const LOADER_CSS = `
-  .usal-loader-root,
-  .usal-loader-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-  }
+/**
+ * Standard loading indicators.
+ *
+ *  - <Spinner />       small circular spinner (inline / buttons / sections)
+ *  - <PageLoader />    centred spinner with optional message (page / section)
+ *  - <InlineLoader />  spinner + short label for local refresh states
+ *
+ * Uses the theme's `--green` / `--border` tokens, Tailwind's `animate-spin`,
+ * and is frozen by the global prefers-reduced-motion rule in index.css.
+ */
 
-  .usal-loader-wrap {
-    min-height: 0;
-    width: 100%;
-    padding: 40px 0;
-  }
+const SIZES = { xs: 'h-3 w-3 border', sm: 'h-4 w-4 border-2', md: 'h-6 w-6 border-2', lg: 'h-9 w-9 border-[3px]' };
 
-  .usal-loader {
-    position: relative;
-    width: 120px;
-    height: 120px;
-  }
+export function Spinner({ size = 'md', className = '', label }) {
+  return (
+    <span
+      role={label ? 'status' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`inline-block shrink-0 rounded-full animate-spin border-solid ${SIZES[size] || SIZES.md} ${className}`}
+      style={{ borderColor: 'var(--border)', borderTopColor: 'var(--green, #1B4332)' }}
+    />
+  );
+}
 
-  .usal-loader .particles {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: usalShowParticles 4s infinite;
-  }
-
-  .usal-loader .dots {
-    --d: 26px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    color: #2f9e44;
-    box-shadow:
-      calc(1*var(--d))            calc(0*var(--d))           0 0    #2f9e44,
-      calc(0.707*var(--d))        calc(0.707*var(--d))       0 1px  #8bc34a,
-      calc(0*var(--d))            calc(1*var(--d))           0 2px  #cddc39,
-      calc(-0.707*var(--d))       calc(0.707*var(--d))       0 3px  #ffeb3b,
-      calc(-1*var(--d))           calc(0*var(--d))           0 4px  #4fc3f7,
-      calc(-0.707*var(--d))       calc(-0.707*var(--d))      0 5px  #29b6f6,
-      calc(0*var(--d))            calc(-1*var(--d))          0 6px  #66bb6a,
-      calc(0.707*var(--d))        calc(-0.707*var(--d))      0 7px  #9ccc65;
-    animation: usalSpin 1s infinite steps(8);
-  }
-
-  @keyframes usalSpin {
-    100% { transform: rotate(1turn); }
-  }
-
-  @keyframes usalShowParticles {
-    0%   { opacity: 1; transform: scale(1); }
-    30%  { opacity: 1; transform: scale(1); }
-    40%  { opacity: 0; transform: scale(.3); }
-    90%  { opacity: 0; transform: scale(.3); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
-  .usal-loader .logo {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: usalShowLogo 4s infinite;
-  }
-
-  .usal-loader .logo svg {
-    width: 70px;
-    height: 70px;
-  }
-
-  @keyframes usalShowLogo {
-    0%   { opacity: 0; transform: scale(.3); }
-    40%  { opacity: 0; transform: scale(.3); }
-    50%  { opacity: 1; transform: scale(1); }
-    80%  { opacity: 1; transform: scale(1); }
-    90%  { opacity: 0; transform: scale(.3); }
-    100% { opacity: 0; transform: scale(.3); }
-  }
-
-  .usal-loader .usal-prompt {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding-top: 16px;
-    white-space: nowrap;
-  }
-`;
-
-export default function USALoader({
-  fullScreen = true,
+export function PageLoader({
+  fullScreen = false,
   prompt = 'Loading…',
-  background = 'var(--bg)',
+  background = 'transparent',
   dark,
+  size = 'lg',
 }) {
-  const core = (
-    <div className="usal-loader">
-      <div className="particles">
-        <div className="dots" />
-      </div>
-      <div className="logo">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <path d="M100,150 C58,140 38,92 58,48 C92,68 100,112 100,150 Z" fill="#ffeb3b" />
-          <path d="M100,150 C132,140 148,98 142,66 C114,84 100,116 100,150 Z" fill="#4fc3f7" />
-          <path d="M100,18 C132,54 142,102 100,155 C58,102 68,54 100,18 Z" fill="#2e9e46" />
-        </svg>
-      </div>
-      {prompt && (
-        <div
-          className="usal-prompt"
-          style={{ color: dark === undefined ? 'var(--text3)' : (dark ? '#9ca3af' : '#6c7a71') }}
-        >
-          <span className="text-xs font-bold uppercase tracking-[0.2em]">{prompt}</span>
-        </div>
+  const color = dark === undefined ? 'var(--text3)' : dark ? '#9ca3af' : '#6c7a71';
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`flex w-full flex-col items-center justify-center gap-3 ${fullScreen ? 'min-h-screen' : 'py-10'}`}
+      style={{ background }}
+    >
+      <Spinner size={size} />
+      {prompt ? (
+        <span className="text-sm font-medium" style={{ color }}>
+          {prompt}
+        </span>
+      ) : (
+        <span className="sr-only">Loading</span>
       )}
     </div>
   );
+}
 
+export function InlineLoader({ label, size = 'sm', className = '' }) {
   return (
-    <React.Fragment>
-      <style>{LOADER_CSS}</style>
-      {fullScreen ? (
-        <div className="usal-loader-root" style={{ background, minHeight: '100vh' }}>
-          {core}
-        </div>
-      ) : (
-        <div className="usal-loader-wrap" style={{ background }}>{core}</div>
-      )}
-    </React.Fragment>
+    <span role="status" className={`inline-flex items-center gap-2 text-sm ${className}`} style={{ color: 'var(--text3)' }}>
+      <Spinner size={size} />
+      {label ? <span>{label}</span> : <span className="sr-only">Loading</span>}
+    </span>
   );
+}
+
+/**
+ * Backwards-compatible entry point used across the app.
+ * Default `fullScreen = true` is preserved for existing callers.
+ */
+export default function USALoader({
+  fullScreen = true,
+  prompt = 'Loading…',
+  background = fullScreen ? 'var(--bg)' : 'transparent',
+  dark,
+}) {
+  return <PageLoader fullScreen={fullScreen} prompt={prompt} background={background} dark={dark} />;
 }
 
 export { USALoader };

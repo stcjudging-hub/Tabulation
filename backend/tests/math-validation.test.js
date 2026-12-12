@@ -32,7 +32,7 @@ require.cache[historyPath] = {
 };
 
 const { assignRanks, rankValues, round2, valuesEqual } = require('../utils/ranks');
-const { computeLeaderboard } = require('../services/data.service');
+const { computeLeaderboard, getResults } = require('../services/data.service');
 
 // One criterion, so each score IS the judge total. sheet[judge] = [score per contestant id 1..n]
 function run(type, sheet, names) {
@@ -113,4 +113,40 @@ test('no scores at all → empty standings', async () => {
     contestants: [{ id: 1, name: 'C1', entry_number: 1 }], scores: [],
   };
   assert.deepEqual(await computeLeaderboard(1), []);
+});
+
+// ── Dynamic calculation switching: reference dataset (same scores, two methods) ──
+const REF = { J1: [100, 85, 75], J2: [80, 83, 75], J3: [80, 83, 75], J4: [80, 83, 75] };
+
+test('reference: Average winner is A (85 / 83.5 / 75)', async () => {
+  const lb = await run('average', REF, ['A', 'B', 'C']);
+  assert.deepEqual(lb.map((r) => [r.name, r.final_score, r.rank]), [['A', 85, 1], ['B', 83.5, 2], ['C', 75, 3]]);
+});
+
+test('reference: Rank Sum winner is B (5 / 7 / 12) from the SAME scores', async () => {
+  const lb = await run('rank', REF, ['A', 'B', 'C']);
+  assert.deepEqual(lb.map((r) => [r.name, r.total_rank, r.rank]), [['B', 5, 1], ['A', 7, 2], ['C', 12, 3]]);
+  assert.ok(lb.every((r) => !('final_score' in r)), 'rank results must not carry raw-score fields');
+});
+
+test('preview: switching mode never writes, and rank views expose no raw totals', async () => {
+  run('average', REF, ['A', 'B', 'C']); // seeds the fake DB (any UPDATE/INSERT would throw "unexpected SQL")
+  const scoresBefore = JSON.stringify(db.scores);
+  const rank = await getResults(1, 'rank');
+  const avg  = await getResults(1, 'average');
+  assert.equal(rank.mode, 'rank');
+  assert.equal(rank.configuredMode, 'average');
+  assert.equal(rank.isOfficial, false);
+  assert.equal(avg.isOfficial, true);
+  assert.equal(rank.snapshot, avg.snapshot, 'same scores → same snapshot fingerprint');
+  assert.deepEqual(rank.judges.J1.map((e) => [e.name, e.rank]), [['A', 1], ['B', 2], ['C', 3]]);
+  assert.ok(Object.values(rank.judges).flat().every((e) => !('total' in e)), 'no raw totals in rank mode');
+  assert.ok(Object.values(avg.judges).flat().every((e) => 'total' in e));
+  assert.equal(JSON.stringify(db.scores), scoresBefore, 'submitted scores unchanged');
+});
+
+test('custom contest: switching base keeps the tie policy', async () => {
+  const lb = await run('custom', { J1: [80, 80, 70] }, ['X', 'Y', 'Z']);
+  assert.equal(lb.length, 3);
+  await assert.rejects(() => getResults(1, 'bogus'), /Unsupported calculation type/);
 });

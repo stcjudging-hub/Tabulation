@@ -1,41 +1,38 @@
-import {getOrdinal} from './index'
 import { formatRank } from '../../../utils/ranks'
+
+// One judge's own ranking/scores. Judge label is the actual judge id from the DB.
 export default function SingleJudgeCard({ judgeId, scores, isRankMode = false }) {
   return (
-    <div>
-      {/* FIX: label shows actual judge_id from DB */}
-      <p className="text-[10px] sm:text-[11px] font-bold text-[var(--text2)] uppercase tracking-wider mb-2">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-lg)] overflow-hidden shadow-[var(--shadow-sm)]">
+      <h3 className="px-4 py-3 text-base font-semibold text-[var(--text1)] border-b border-[var(--border)] bg-[var(--surface2)]">
         Judge {judgeId}
-      </p>
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-sm overflow-hidden">
-        <table className="w-full text-xs">
-          <thead className="bg-[var(--accent)] text-white">
+      </h3>
+      <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-[var(--accent)] text-white sticky top-0">
             <tr>
-              <th className="px-2.5 sm:px-3 py-2 sm:py-2.5 text-center w-10 sm:w-12 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">Rank</th>
-              <th className="px-2.5 sm:px-3 py-2 sm:py-2.5 text-left text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">Contestant</th>
+              <th scope="col" className="px-3 py-2.5 text-center w-14 text-xs font-medium">Rank</th>
+              <th scope="col" className="px-3 py-2.5 text-left text-xs font-medium">Contestant</th>
               {!isRankMode && (
-                <th className="px-2.5 sm:px-3 py-2 sm:py-2.5 text-right text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">Total</th>
+                <th scope="col" className="px-3 py-2.5 text-right text-xs font-medium">Total</th>
               )}
             </tr>
           </thead>
           <tbody>
             {scores.length === 0 ? (
               <tr>
-                {/* FIX: label shows actual judge_id from DB */}
-                <td colSpan={isRankMode ? 2 : 3} className="px-3 py-5 text-center text-[var(--text3)] italic text-xs">
+                <td colSpan={isRankMode ? 2 : 3} className="px-3 py-5 text-center text-[var(--text3)] text-sm">
                   No scores from Judge {judgeId} yet.
                 </td>
               </tr>
             ) : scores.map((row, rIdx) => (
-              <tr key={row.name} className="border-b border-[var(--border)] hover:bg-[var(--accent-lt)] transition-colors">
-                <td className="px-2.5 sm:px-3 py-2 sm:py-2.5 text-center">
-                  <span className={`text-[9px] sm:text-[10px] font-bold ${Number(row.rank ?? rIdx + 1) === 1 ? 'text-[var(--amber)]' : 'text-[var(--text3)]'}`}>
-                    {formatRank(row.rank ?? rIdx + 1)}
-                  </span>
+              <tr key={row.name} className="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--accent-lt)] transition-colors">
+                <td className="px-3 py-2.5 text-center font-mono tabular-nums text-sm text-[var(--text2)]">
+                  {formatRank(row.rank ?? rIdx + 1)}
                 </td>
-                <td className="px-2.5 sm:px-3 py-2 sm:py-2.5 font-bold text-[var(--text1)]">{row.name}</td>
+                <td className="px-3 py-2.5 font-medium text-[var(--text1)] break-words">{row.name}</td>
                 {!isRankMode && (
-                  <td className="px-2.5 sm:px-3 py-2 sm:py-2.5 text-right font-mono font-bold text-[var(--accent-mid)]">
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--text1)]">
                     {parseFloat(row.total).toFixed(2)}
                   </td>
                 )}

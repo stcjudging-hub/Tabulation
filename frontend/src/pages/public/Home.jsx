@@ -5,8 +5,7 @@ import {
   Footer,
   Header,
   HeroSection,
-  RoleCardsSection,
-  StatsSection
+  RoleCardsSection
 } from '../home/index';
 
 // Smoothly interpolates the scroll position for a buttery, eased parallax feel
@@ -80,7 +79,6 @@ function Home() {
   const scrollY = useSmoothScroll();
 
   const [roleRef, roleVisible] = useScrollReveal();
-  const [statsRef, statsVisible] = useScrollReveal();
   const [feedbackRef, feedbackVisible] = useScrollReveal();
 
   return (
@@ -105,18 +103,6 @@ function Home() {
           }`}
         >
           <RoleCardsSection navigate={navigate} />
-        </div>
-
-        {/* Stats - fades and slides up into view */}
-        <div
-          ref={statsRef}
-          className={`transition-all duration-700 ease-out will-change-transform ${
-            statsVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-16'
-          }`}
-        >
-          <StatsSection />
         </div>
 
         {/* Feedback - fades and slides up into view */}

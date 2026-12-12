@@ -15,7 +15,7 @@ const HttpError = require('../utils/http-error');
 const dataService = require('./data.service');
 const aiService = require('../ai/ai-service');
 const { resolveAiConfig } = require('./ai-config.service');
-const { numeric } = require('../utils/ranks');
+const { numeric, parseCalcMode } = require('../utils/ranks');
 
 // A judge total is flagged when it deviates >= 2 standard deviations from the
 // other judges' totals for the SAME contestant (needs at least 3 judges).
@@ -36,7 +36,9 @@ function round2(v) {
 }
 
 // ── Compute the factual basis for the report ─────────────────────────────────
-async function gatherFacts(schoolId) {
+async function gatherFacts(schoolId, mode) {
+  // `mode` ('average' | 'rank') narrates a PREVIEW; omitted → configured method.
+  const calcMode = parseCalcMode(mode);
   const [settingsRows] = await pool.execute(
     `SELECT contest_name, computation_type, custom_base, tie_break_method
        FROM settings WHERE school_id = ? LIMIT 1`,
@@ -44,12 +46,12 @@ async function gatherFacts(schoolId) {
   );
   const settings = settingsRows[0] || {};
 
-  const standings = await dataService.computeLeaderboard(schoolId);
+  const standings = await dataService.computeLeaderboard(schoolId, calcMode);
   if (!standings || !standings.length) {
     throw new HttpError(400, 'No results to summarize yet — make sure scores have been submitted.');
   }
 
-  const isRankMode =
+  const isRankMode = calcMode ? calcMode === 'rank' :
     settings.computation_type === 'rank' ||
     (settings.computation_type === 'custom' && settings.custom_base === 'rank');
   const valueOf = (row) => round2(isRankMode ? row.total_rank : row.final_score);
@@ -190,13 +192,15 @@ ${JSON.stringify(facts, null, 2)}
 - State the winner(s) by name. If it is a tie, say so plainly.
 - Mention how close the top scores were (use the margin when available).
 - Mention any ties in the standings. "ties" are true ties that share a rank. "tieBreaks" lists contestants who had the same score but were separated by the criteria tie-breaker — say which criterion decided it (from the note).
-- If "inconsistent.judgeOutliers" or "inconsistent.judgeBias" are non-empty, briefly note which judge(s)/scores looked inconsistent, in neutral, factual terms. If both are empty, state that no inconsistent scoring was detected.
+- If "inconsistent.judgeOutliers" or "inconsistent.judgeBias" are non-empty, briefly note which judge(s)/scores looked inconsistent, in neutral, factual terms. Never imply bias, favoritism, or misconduct; differing scores or lower agreement between judges are normal and do not by themselves indicate any wrongdoing. If both are empty, state that no inconsistent scoring was detected.
 - Do NOT use markdown, bullet points, headings, or emojis. Output plain prose only.
   `.trim();
 }
 
-async function summarize(schoolId) {
-  const facts = await gatherFacts(schoolId);
+async function summarize(schoolId, mode) {
+  const facts = await gatherFacts(schoolId, mode);
+  // Which result set this text describes, so the UI can flag it as outdated.
+  const basis = await dataService.getResults(schoolId, mode);
   const { provider, model } = await resolveAiConfig(schoolId);
 
   let summary;
@@ -208,7 +212,13 @@ async function summarize(schoolId) {
   }
 
   console.log(`🧾 [results-summary] school=${schoolId} provider=${provider} model=${model} winners=${facts.winners.length} outliers=${facts.inconsistent.judgeOutliers.length}`);
-  return { summary: String(summary || '').trim(), facts };
+  return {
+    summary: String(summary || '').trim(),
+    facts,
+    mode: basis?.mode || null,
+    isOfficial: basis ? basis.isOfficial : true,
+    snapshot: basis?.snapshot || null,
+  };
 }
 
 module.exports = { summarize, gatherFacts };

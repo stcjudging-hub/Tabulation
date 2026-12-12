@@ -1,91 +1,117 @@
-// Segmented Average / Rank Sum selector for the Final Result page.
+import { Spinner, InlineLoader } from '../../../components/ui/Loading';
+
+// Page toolbar: Average / Rank Sum segmented control + page-level actions.
 // `value` is what the admin picked; `displayMode` is what the tables currently
-// show. They differ only while a request is in flight.
+// show. They differ only while a request is in flight. Extra actions (export,
+// refresh) are passed as children so they sit in the same row.
 const OPTIONS = [
-  { id: 'average', label: 'Average', hint: 'Higher is better' },
-  { id: 'rank',    label: 'Rank Sum', hint: 'Lower is better' },
+  { id: 'average', label: 'Average' },
+  { id: 'rank',    label: 'Rank Sum' },
 ];
 
 export default function CalculationSwitch({
   value, displayMode, configuredMode, isOfficial, switching, error, confirming,
-  onChange, onMakeOfficial, onOpenAgreement,
+  onChange, onMakeOfficial, onCancelPreview, onOpenAgreement, notice, children,
 }) {
   const label = (m) => (m === 'rank' ? 'Rank Sum' : 'Average');
 
   const onKeyDown = (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const next = value === 'rank' ? 'average' : 'rank';
-    onChange(next);
+    onChange(value === 'rank' ? 'average' : 'rank');
   };
 
   return (
     <div className="space-y-2">
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-sm px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[10px] sm:text-[11px] font-bold text-[var(--text2)] uppercase tracking-wider">Calculation Method</p>
-          <p className="text-[10px] sm:text-xs text-[var(--text3)] mt-0.5">
-            Switch to preview the same submitted scores either way. Judges do not need to re-score.
-          </p>
-          {onOpenAgreement && (
-            <button type="button" onClick={onOpenAgreement} className="mt-1 text-[10px] sm:text-xs font-semibold text-[var(--accent)] hover:underline">
-              Judge Agreement Analysis →
-            </button>
-          )}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="text-sm font-medium text-[var(--text2)]" id="calc-method-label">Calculation method</span>
+          <div
+            role="radiogroup"
+            aria-labelledby="calc-method-label"
+            aria-busy={switching}
+            onKeyDown={onKeyDown}
+            title="Switch between calculation methods without changing submitted scores."
+            className="inline-flex shrink-0 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface2)] p-0.5"
+          >
+            {OPTIONS.map((o) => {
+              const active = value === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  disabled={switching && !active}
+                  onClick={() => onChange(o.id)}
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] px-4 rounded-[calc(var(--radius)-2px)] text-sm font-medium transition-colors disabled:cursor-wait ${
+                    active
+                      ? 'bg-[var(--accent)] text-white shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text2)] hover:bg-[var(--accent-lt)]'
+                  }`}
+                >
+                  {o.label}
+                  {active && switching && <Spinner size="xs" className="!border-white/40 !border-t-white" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          role="radiogroup"
-          aria-label="Calculation method"
-          aria-busy={switching}
-          onKeyDown={onKeyDown}
-          className="inline-flex shrink-0 self-start sm:self-auto border border-[var(--border)] rounded-sm overflow-hidden"
-        >
-          {OPTIONS.map((o) => {
-            const active = value === o.id;
-            return (
-              <button
-                key={o.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                tabIndex={active ? 0 : -1}
-                disabled={switching && !active}
-                onClick={() => onChange(o.id)}
-                className={`px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-colors disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--gold)] ${
-                  active
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'bg-[var(--surface)] text-[var(--text2)] hover:bg-[var(--accent-lt)]'
-                }`}
-              >
-                {o.label}
-                {active && switching && <span className="ml-1.5 inline-block w-2.5 h-2.5 rounded-full border-2 border-white/40 border-t-white animate-spin align-[-1px]" aria-hidden="true" />}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenAgreement && (
+            <button
+              type="button"
+              onClick={onOpenAgreement}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--accent)] hover:bg-[var(--accent-lt)] transition-colors"
+            >
+              Judge Agreement
+            </button>
+          )}
+          {children}
         </div>
       </div>
 
+      {switching && <InlineLoader label="Updating results… showing the previous method until ready" />}
+
+      {notice && (
+        <p role="status" className="text-sm text-[var(--green)] bg-[var(--green-lt)] border border-[var(--accent-bd)] rounded-[var(--radius)] px-3 py-2">
+          {notice}
+        </p>
+      )}
+
       {error && (
-        <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-sm px-3 py-2">
+        <p role="alert" className="text-sm text-[var(--red-strong)] bg-[var(--red-lt)] border border-[var(--red-bd)] rounded-[var(--radius)] px-3 py-2">
           {error}
         </p>
       )}
 
       {!isOfficial && displayMode && (
-        <div role="status" className="bg-[var(--amber-lt)] border border-[var(--border)] rounded-sm px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xs text-[var(--text1)]">
-            <span className="font-bold">Preview — {label(displayMode)}.</span>{' '}
-            Official results still use <span className="font-bold">{label(configuredMode)}</span>. Nothing is saved until you confirm.
+        <div role="status" className="bg-[var(--amber-lt)] border border-[var(--amber-bd)] rounded-[var(--radius)] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-sm text-[var(--text1)]">
+            <span className="font-semibold">Preview: {label(displayMode)}.</span>{' '}
+            Official results still use <span className="font-semibold">{label(configuredMode)}</span>. Nothing is saved until you confirm.
           </p>
-          <button
-            type="button"
-            onClick={onMakeOfficial}
-            disabled={confirming || switching}
-            className="shrink-0 self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-sm border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors disabled:opacity-50"
-          >
-            Set {label(displayMode)} as official
-          </button>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onCancelPreview}
+              disabled={confirming || switching}
+              className="text-sm font-medium px-3 min-h-[34px] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text2)] hover:bg-[var(--surface2)] transition-colors disabled:opacity-50"
+            >
+              Cancel preview
+            </button>
+            <button
+              type="button"
+              onClick={onMakeOfficial}
+              disabled={confirming || switching}
+              className="inline-flex items-center gap-1.5 text-sm font-medium px-3 min-h-[34px] rounded-[var(--radius)] border border-[var(--accent)] bg-[var(--accent)] text-white hover:bg-[var(--accent-mid)] transition-colors disabled:opacity-50"
+            >
+              {confirming && <Spinner size="xs" className="!border-white/40 !border-t-white" />}
+              Apply Calculation Method
+            </button>
+          </div>
         </div>
       )}
     </div>

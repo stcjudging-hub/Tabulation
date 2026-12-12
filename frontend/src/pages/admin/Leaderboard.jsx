@@ -45,6 +45,8 @@ const LeaderBoard = () => {
   const reqSeq  = useRef(0);      // only the newest request may update the page
   const shownRef = useRef(null);  // mode currently on screen
   const [lastRefresh,  setLastRefresh]  = useState(null);
+  const [refreshing,   setRefreshing]   = useState(false);
+  const [notice,       setNotice]       = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fsConfig,     setFsConfig]     = useState(DEFAULT_FS_CONFIG);
   const [fsSaving,     setFsSaving]     = useState(false);
@@ -167,15 +169,34 @@ const LeaderBoard = () => {
   const makeOfficial = useCallback(async () => {
     setConfirming(true);
     try {
-      await apiClient.post('/results/official', { mode: shownRef.current });
+      const applied = shownRef.current;
+      await apiClient.post('/results/official', { mode: applied, expected_previous: meta.configuredMode });
       setConfirmOpen(false);
+      modeRef.current = null;               // follow the (new) saved method
       await fetchResults(true);
+      setNotice(`${applied === 'rank' ? 'Rank Sum' : 'Average'} is now the official calculation method.`);
+      setTimeout(() => setNotice(null), 5000);
     } catch (err) {
       setConfirmOpen(false);
       setSwitchError(err.message || 'Could not update the official calculation method.');
+      fetchResults(true);                   // re-sync with whatever is actually saved
     } finally {
       setConfirming(false);
     }
+  }, [fetchResults, meta.configuredMode]);
+
+  // Drop the preview and go back to the saved (official) method.
+  const cancelPreview = useCallback(() => {
+    modeRef.current = null;
+    setSwitchError(null);
+    setSwitching(true);
+    fetchResults(true);
+  }, [fetchResults]);
+
+  // Manual refresh keeps the current tables on screen and only spins the button.
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try { await fetchResults(true); } finally { setRefreshing(false); }
   }, [fetchResults]);
 
   useEffect(() => {
@@ -345,9 +366,9 @@ const LeaderBoard = () => {
   return (
     <div className="bg-[var(--bg)] min-h-screen font-['Inter',sans-serif] text-[var(--text1)]">
       <NavBar />
-      <HeroBanner contestName={contestName} isRankMode={isRankMode} />
+      <HeroBanner contestName={contestName} isRankMode={isRankMode} logo={data.settings?.school_logo} />
 
-      <div className="max-w-5xl xl:max-w-[1440px] 2xl:max-w-[1920px] 3xl:max-w-[2560px] 4xl:max-w-[3200px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      <main className="max-w-5xl xl:max-w-[1440px] 2xl:max-w-[1920px] 3xl:max-w-[2560px] 4xl:max-w-[3200px] mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <CalculationSwitch
           value={selectedMode || meta.mode}
           displayMode={meta.mode}
@@ -358,53 +379,54 @@ const LeaderBoard = () => {
           confirming={confirming}
           onChange={handleModeChange}
           onMakeOfficial={() => setConfirmOpen(true)}
+          onCancelPreview={cancelPreview}
+          notice={notice}
           onOpenAgreement={() => navigate('/admin/agreement')}
-        />
-
-        <ExportAllPanel onExportAll={handleExportAll} />
-
-        <AiResultsSummary />
+        >
+          <ExportAllPanel onExportAll={handleExportAll} />
+          <RefreshBar onRefresh={handleRefresh} refreshing={refreshing} lastRefresh={lastRefresh} />
+        </CalculationSwitch>
 
         <div aria-busy={switching} className={`space-y-6 sm:space-y-8 transition-opacity ${switching ? 'opacity-60 pointer-events-none' : ''}`}>
-        <Table1FinalStandings
-          standings={standings}
-          isRankMode={isRankMode}
-          onFullscreen={() => setIsFullscreen(true)}
-          onCSV={exportStandingsCSV}
-          onPNG={exportStandingsPNG}
-          onXLSX={exportStandingsXLSX}
-        />
+          <Table1FinalStandings
+            standings={standings}
+            isRankMode={isRankMode}
+            onFullscreen={() => setIsFullscreen(true)}
+            onCSV={exportStandingsCSV}
+            onPNG={exportStandingsPNG}
+            onXLSX={exportStandingsXLSX}
+          />
 
-        <Table2JudgeSummary
-          standings={standings}
-          judgeIds={judgeIds}
-          isRankMode={isRankMode}
-          judgeCount={judgeCount}
-          getJudgeScore={getJudgeScore}
-          getJudgeRank={getJudgeRank}
-          onCSV={exportSummaryCSV}
-          onPNG={exportSummaryPNG}
-          onXLSX={exportSummaryXLSX}
-        />
+          <Table2JudgeSummary
+            standings={standings}
+            judgeIds={judgeIds}
+            isRankMode={isRankMode}
+            judgeCount={judgeCount}
+            getJudgeScore={getJudgeScore}
+            getJudgeRank={getJudgeRank}
+            onCSV={exportSummaryCSV}
+            onPNG={exportSummaryPNG}
+            onXLSX={exportSummaryXLSX}
+          />
 
-        <Table3JudgeBreakdowns
-          judgeIds={judgeIds}
-          judgeScores={judgeScores}
-          isRankMode={isRankMode}
-          onCSV={exportJudgesCSV}
-          onPNG={exportJudgesPNG}
-          onXLSX={exportJudgesXLSX}
-        />
+          <Table3JudgeBreakdowns
+            judgeIds={judgeIds}
+            judgeScores={judgeScores}
+            isRankMode={isRankMode}
+            onCSV={exportJudgesCSV}
+            onPNG={exportJudgesPNG}
+            onXLSX={exportJudgesXLSX}
+          />
         </div>
 
-        <RefreshBar onRefresh={() => fetchResults(false)} lastRefresh={lastRefresh} />
-      </div>
+        <AiResultsSummary mode={meta.mode} snapshot={meta.snapshot} />
+      </main>
 
       <ConfirmDialog
         isOpen={confirmOpen}
         danger={false}
         title={`Set ${modeLabel} as the official method?`}
-        message={`Official standings, the public scoreboard and exports will use ${modeLabel}. Submitted scores are not changed, and this change is recorded in the audit log.`}
+        message={`Changing the calculation method may change contestant placements. Previously submitted judge scores will remain unchanged. Official standings, the public scoreboard and exports will use ${modeLabel}, and the change is recorded in the audit log.`}
         confirmLabel={confirming ? 'Saving...' : 'Set as official'}
         onConfirm={makeOfficial}
         onCancel={() => setConfirmOpen(false)}
