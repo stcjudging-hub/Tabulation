@@ -1,6 +1,6 @@
 
 import {SectionLabel,ExportButton,SingleJudgeCard} from './index'
-export default function Table3JudgeBreakdowns({ judgeIds, judgeScores, onCSV, onPNG, onXLSX }) {
+export default function Table3JudgeBreakdowns({ judgeIds, judgeScores, isRankMode = false, onCSV, onPNG, onXLSX }) {
   return (
     <section>
       <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
@@ -15,12 +15,16 @@ export default function Table3JudgeBreakdowns({ judgeIds, judgeScores, onCSV, on
       </div>
       <div id="table-judges" className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
         {judgeIds.map((judgeId) => {
-          const scores = [...(judgeScores[judgeId] || [])].sort((a, b) => b.total - a.total);
+          // Order by the judge's own rank (works whether or not totals are present).
+          const scores = [...(judgeScores[judgeId] || [])].sort(
+            (a, b) => (Number(a.rank) - Number(b.rank)) || String(a.name).localeCompare(String(b.name))
+          );
           return (
             <SingleJudgeCard
               key={judgeId}
               judgeId={judgeId}
               scores={scores}
+              isRankMode={isRankMode}
             />
           );
         })}

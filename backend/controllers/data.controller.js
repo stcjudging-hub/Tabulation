@@ -26,7 +26,7 @@ exports.publicGetAllData = async (req, res) => {
 exports.publicLeaderboard = async (req, res) => {
   const school_id = req.query.school_id;
   if (!school_id) throw new HttpError(400, 'school_id query param required.');
-  const result = await dataService.computeLeaderboard(school_id);
+  const result = await dataService.computeLeaderboard(school_id, req.query.mode);
   res.json(result ?? []);
 };
 
@@ -41,7 +41,7 @@ exports.publicJudgeScores = async (req, res) => {
   const judgeId   = req.query.judgeId;
   if (!school_id) throw new HttpError(400, 'school_id query param required.');
   if (!judgeId)   throw new HttpError(400, 'judgeId query param required.');
-  res.json(await dataService.getJudgeScores(school_id, judgeId));
+  res.json(await dataService.getJudgeScores(school_id, judgeId, req.query.mode));
 };
 
 exports.publicActiveSchools = async (req, res) => {
@@ -54,7 +54,7 @@ exports.getAllData = async (req, res) => {
 };
 
 exports.leaderboard = async (req, res) => {
-  const result = await dataService.computeLeaderboard(req.school_id);
+  const result = await dataService.computeLeaderboard(req.school_id, req.query.mode);
   if (result === null) throw new HttpError(404, 'No settings found for this school.');
   res.json(result);
 };
@@ -66,7 +66,7 @@ exports.judgeIds = async (req, res) => {
 exports.judgeMyScores = async (req, res) => {
   const judgeId = req.query.judgeId;
   if (!judgeId) throw new HttpError(400, 'judgeId query param required.');
-  res.json(await dataService.getJudgeScores(req.school_id, judgeId));
+  res.json(await dataService.getJudgeScores(req.school_id, judgeId, null, { includeTotal: true }));
 };
 
 exports.resetData = async (req, res) => {
@@ -113,4 +113,29 @@ exports.deleteHistory = async (req, res) => {
 
 exports.deleteAllHistory = async (req, res) => {
   res.json(await historyService.deleteAllHistory(req.school_id));
+};
+
+// ── FINAL RESULT SNAPSHOT / OFFICIAL METHOD / AGREEMENT (admin only) ──
+exports.results = async (req, res) => {
+  const result = await dataService.getResults(req.school_id, req.query.mode);
+  if (result === null) throw new HttpError(404, 'No settings found for this school.');
+  res.set('Cache-Control', 'no-store');
+  res.json(result);
+};
+
+exports.setOfficialMode = async (req, res) => {
+  res.json(await dataService.setOfficialMode(
+    req.school_id, req.admin.admin_id, req.body?.mode, req.body?.reason
+  ));
+};
+
+exports.calculationAudit = async (req, res) => {
+  res.json(await dataService.getCalculationAudit(req.school_id, req.query.limit));
+};
+
+exports.agreement = async (req, res) => {
+  const result = await require('../services/agreement.service').getAgreement(req.school_id);
+  if (result === null) throw new HttpError(404, 'No settings found for this school.');
+  res.set('Cache-Control', 'no-store');
+  res.json(result);
 };

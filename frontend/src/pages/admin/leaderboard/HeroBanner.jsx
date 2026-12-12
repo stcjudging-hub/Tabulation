@@ -1,4 +1,4 @@
-export default function HeroBanner({ contestName, isRankMode }) {
+export default function HeroBanner({ contestName, isRankMode, subtitle }) {
   return (
     <div className="relative overflow-hidden px-4 sm:px-8 lg:px-12 py-7 sm:py-10">
       {/* Background image */}
@@ -22,7 +22,7 @@ export default function HeroBanner({ contestName, isRankMode }) {
           {contestName || 'Competition Results'}
         </h1>
         <p className="text-white/80 text-xs sm:text-sm">
-          {isRankMode ? 'Rank-Based Scoring · Admin View' : 'Average-Based Scoring · Admin View'}
+          {subtitle ?? (isRankMode ? 'Rank-Based Scoring · Admin View' : 'Average-Based Scoring · Admin View')}
         </p>
       </div>
     </div>

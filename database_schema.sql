@@ -302,3 +302,24 @@ ALTER TABLE `scores` ADD INDEX `idx_school_contestant` (`school_id`, `contestant
 -- ============================================================================
 -- END OF SCHEMA
 -- ============================================================================
+
+
+-- ============================================================
+-- TABLE: calculation_audit
+-- Description: Append-only log of changes to a school's OFFICIAL calculation
+-- method (average/rank). Previews are never logged. Rollback: DROP TABLE calculation_audit;
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `calculation_audit` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `school_id` INT NOT NULL,
+  `admin_id` INT DEFAULT NULL COMMENT 'admins.id that made the change',
+  `action` VARCHAR(30) NOT NULL DEFAULT 'set_official',
+  `previous_type` VARCHAR(20) DEFAULT NULL,
+  `new_type` VARCHAR(20) NOT NULL,
+  `snapshot_id` VARCHAR(32) DEFAULT NULL COMMENT 'fingerprint of score data at change time (no raw scores)',
+  `reason` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_calc_audit_school` (`school_id`, `id`),
+  CONSTRAINT `fk_calc_audit_school` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

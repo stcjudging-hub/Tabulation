@@ -1,3 +1,4 @@
+export {default as CalculationSwitch} from './CalculationSwitch'
 export {default as CheckIcon} from './CheckIcon'
 export {default as AiResultsSummary} from './AiResultsSummary'
 export {default as DownloadIcon} from './DownloadIcon'

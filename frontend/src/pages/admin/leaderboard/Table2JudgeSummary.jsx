@@ -9,23 +9,28 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
       <div>
         <div>Judge {judgeId}</div>
         <div className="text-[9px] font-normal text-[var(--text3)] normal-case tracking-normal">
-          {isRankMode ? 'Score / Rank' : 'Score'}
+          {isRankMode ? 'Rank' : 'Score'}
         </div>
       </div>
     ),
     headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center min-w-[90px] sm:min-w-[110px]',
     cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-center',
     render: (c) => {
+      // Rank Sum shows each judge's RANK only - raw scores are never rendered.
+      if (isRankMode) {
+        const rankPos = getJudgeRank(c.name, judgeId);
+        return rankPos !== null ? (
+          <span className={`inline-block text-xs sm:text-sm font-mono font-bold px-1.5 py-0.5 rounded ${rankPos === 1 ? 'bg-[var(--amber-lt)] text-[var(--amber)]' : 'bg-[var(--accent-lt)] text-[var(--accent)]'}`}>
+            {formatRank(rankPos)}
+          </span>
+        ) : (
+          <span className="text-[var(--text3)] font-mono text-xs">—</span>
+        );
+      }
       const score = getJudgeScore(c.name, judgeId);
-      const rankPos = getJudgeRank(c.name, judgeId);
       return score !== null ? (
         <div className="flex flex-col items-center gap-0.5">
           <span className="font-mono font-bold text-[var(--text1)] text-xs sm:text-sm">{score.toFixed(2)}</span>
-          {isRankMode && (
-            <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${rankPos === 1 ? 'bg-[var(--amber-lt)] text-[var(--amber)]' : 'bg-[var(--accent-lt)] text-[var(--accent)]'}`}>
-              {formatRank(rankPos)}
-            </span>
-          )}
         </div>
       ) : (
         <span className="text-[var(--text3)] font-mono text-xs">—</span>
@@ -83,7 +88,7 @@ export default function Table2JudgeSummary({ standings, judgeIds, isRankMode, ju
       </div>
       <p className="text-[10px] sm:text-xs text-[var(--text3)] mb-3 -mt-1">
         {isRankMode
-          ? "Shows each judge's raw score total and the rank they give each contestant."
+          ? "Shows the rank each judge gives each contestant. Final column is the sum of those ranks."
           : "Shows each judge's score total. Final column is the average across all judges."}
       </p>
 

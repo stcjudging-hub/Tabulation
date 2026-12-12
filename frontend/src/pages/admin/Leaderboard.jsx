@@ -1,17 +1,18 @@
 // pages/LeaderBoard.jsx
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../../services/api';
 import { getSchoolId } from '../../utils/getSchoolId';
-import { rankValues, tieMethodsFor } from '../../utils/ranks';
 import { usePresence } from '../../hooks/usePresence';
 import { useConfigChange } from '../../context/ConfigChangeContext';
 import {
-  getOrdinal, ExportAllPanel,
+  ExportAllPanel,
   ErrorState, FullscreenView, HeroBanner, LoadingState, NavBar, RefreshBar,
   Table1FinalStandings, Table2JudgeSummary, Table3JudgeBreakdowns,
   exportToCSV, exportToXLSX, exportToPNG,
-  AiResultsSummary
+  AiResultsSummary, CalculationSwitch
 } from './leaderboard/index';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 
 const DEFAULT_FS_CONFIG = {
   bgColor:      '#1B4332',
@@ -23,6 +24,7 @@ const DEFAULT_FS_CONFIG = {
 
 const LeaderBoard = () => {
   usePresence('admin');
+  const navigate = useNavigate();
   const { changeCount: configChangeCount } = useConfigChange();
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState(null);
@@ -30,6 +32,18 @@ const LeaderBoard = () => {
   const [standings,    setStandings]    = useState([]);
   const [judgeScores,  setJudgeScores]  = useState({});
   const [judgeIds,     setJudgeIds]     = useState([]);
+  // Calculation preview state. `meta` describes the data CURRENTLY displayed
+  // (single source of truth for every table/export); `selectedMode` is only the
+  // admin's pick while a request is in flight.
+  const [meta,         setMeta]         = useState({ mode: null, configuredMode: null, isOfficial: true, snapshot: null });
+  const [selectedMode, setSelectedMode] = useState(null);
+  const [switching,    setSwitching]    = useState(false);
+  const [switchError,  setSwitchError]  = useState(null);
+  const [confirmOpen,  setConfirmOpen]  = useState(false);
+  const [confirming,   setConfirming]   = useState(false);
+  const modeRef = useRef(null);   // null -> follow the configured method
+  const reqSeq  = useRef(0);      // only the newest request may update the page
+  const shownRef = useRef(null);  // mode currently on screen
   const [lastRefresh,  setLastRefresh]  = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fsConfig,     setFsConfig]     = useState(DEFAULT_FS_CONFIG);
@@ -79,63 +93,90 @@ const LeaderBoard = () => {
     }
   }, [fsConfig]);
 
-  // silent=true skips the full-page <LoadingState> — background refreshes (live
+  // silent=true skips the full-page <LoadingState> - background refreshes (live
   // config signal, the 15s poll) must swap the numbers in place, never flicker.
+  // One authenticated /results call returns standings + every judge's view from
+  // a single score snapshot (no per-judge request fan-out). A response is applied
+  // only if it belongs to the newest request, so a slow older reply can never
+  // overwrite a newer selection.
   const fetchResults = useCallback(async (silent = false) => {
+    const seq = ++reqSeq.current;
     if (!silent) setLoading(true);
     setError(null);
     try {
       const schoolId = getSchoolId();
       if (!schoolId) throw new Error('Could not determine school ID from session. Please log in again.');
 
-      const [configData, lbData, rawJudgeIds] = await Promise.all([
+      const query = modeRef.current ? `?mode=${modeRef.current}` : '';
+      const [configData, res] = await Promise.all([
         apiClient.get(`/public/get-all-data?school_id=${schoolId}`),
-        apiClient.get(`/public/leaderboard?school_id=${schoolId}`).catch(err => {
-          console.warn('[LeaderBoard] leaderboard failed:', err.message);
-          return [];
-        }),
-        apiClient.get(`/public/judge/ids?school_id=${schoolId}`).catch(err => {
-          console.warn('[LeaderBoard] judge/ids failed:', err.message);
-          return [];
-        }),
+        apiClient.get(`/results${query}`),
       ]);
+      if (seq !== reqSeq.current) return;   // superseded by a newer request
 
       const safeConfig = configData || { contestants: [], criteria: [], settings: {} };
       setData(safeConfig);
 
-      const judgeCount = Number(safeConfig?.settings?.judge_count) || 0;
-
-      const lbArray = Array.isArray(lbData) ? lbData : Array.isArray(lbData?.data) ? lbData.data : [];
+      const lbArray = Array.isArray(res?.standings) ? res.standings : [];
       setStandings(lbArray.map((item, idx) => ({ ...item, rank: item.rank ?? idx + 1 })));
 
-      const idsRaw      = Array.isArray(rawJudgeIds) ? rawJudgeIds : Array.isArray(rawJudgeIds?.data) ? rawJudgeIds.data : [];
-      const resolvedIds = idsRaw.length > 0
-        ? idsRaw
+      const judgeCount = Number(safeConfig?.settings?.judge_count) || 0;
+      const ids = Array.isArray(res?.judgeIds) && res.judgeIds.length > 0
+        ? res.judgeIds
         : Array.from({ length: judgeCount }, (_, i) => i + 1);
-      setJudgeIds(resolvedIds);
-
-      const judgeEntries = await Promise.all(
-        resolvedIds.map(async (judgeId) => {
-          try {
-            const res    = await apiClient.get(`/public/judge/scores?school_id=${schoolId}&judgeId=${judgeId}`);
-            const scores = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
-            return [judgeId, scores];
-          } catch (err) {
-            console.warn(`[LeaderBoard] judge ${judgeId} scores failed:`, err.message);
-            return [judgeId, []];
-          }
-        })
-      );
-
-      setJudgeScores(Object.fromEntries(judgeEntries));
+      setJudgeIds(ids);
+      setJudgeScores(res?.judges || {});
+      shownRef.current = res?.mode || null;
+      setMeta({
+        mode: res?.mode || null,
+        configuredMode: res?.configuredMode || null,
+        isOfficial: res?.isOfficial !== false,
+        snapshot: res?.snapshot || null,
+      });
+      setSelectedMode(res?.mode || null);
+      setSwitchError(null);
       setLastRefresh(new Date());
     } catch (err) {
+      if (seq !== reqSeq.current) return;
       console.error('[LeaderBoard] Fetch error:', err);
-      setError(err.message || 'Failed to load results.');
+      if (silent) {
+        // Keep showing the last good data; surface the failure only for a switch.
+        if (modeRef.current && modeRef.current !== shownRef.current) {
+          setSwitchError('Could not load that calculation. Showing the previous results.');
+          modeRef.current = shownRef.current;
+          setSelectedMode(shownRef.current);
+        }
+      } else {
+        setError(err.message || 'Failed to load results.');
+      }
     } finally {
-      setLoading(false);
+      if (seq === reqSeq.current) { setLoading(false); setSwitching(false); }
     }
   }, []);
+
+  const handleModeChange = useCallback((next) => {
+    const current = modeRef.current || shownRef.current;
+    if (next === current && !switching) return;
+    modeRef.current = next;
+    setSelectedMode(next);
+    setSwitchError(null);
+    setSwitching(true);
+    fetchResults(true);
+  }, [fetchResults, switching]);
+
+  const makeOfficial = useCallback(async () => {
+    setConfirming(true);
+    try {
+      await apiClient.post('/results/official', { mode: shownRef.current });
+      setConfirmOpen(false);
+      await fetchResults(true);
+    } catch (err) {
+      setConfirmOpen(false);
+      setSwitchError(err.message || 'Could not update the official calculation method.');
+    } finally {
+      setConfirming(false);
+    }
+  }, [fetchResults]);
 
   useEffect(() => {
     fetchResults();
@@ -169,124 +210,102 @@ const LeaderBoard = () => {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  // Custom mode inherits the base calculation (average or rank) from settings;
-  // the tie-break method only affects how equal values are ranked.
-  const compType   = data.settings?.computation_type;
-  const isRankMode = (compType === 'rank' || (compType === 'custom' && data.settings?.custom_base === 'rank'));
+  // The mode of the data actually on screen (from the server response), so the
+  // tables, hero, fullscreen view and every export always agree.
+  const isRankMode = meta.mode === 'rank';
+  const modeLabel  = isRankMode ? 'Rank Sum' : 'Average';
+  const modeSlug   = isRankMode ? 'rank_sum' : 'average';
   const judgeCount  = judgeIds.length || Number(data.settings?.judge_count) || 0;
   const contestName = data.settings?.contest_name || 'Competition';
 
   const getJudgeScore = (name, judgeId) => {
     const found = (judgeScores[judgeId] || []).find(s => s.name === name);
-    return found ? parseFloat(found.total) : null;
+    return found && found.total != null ? parseFloat(found.total) : null;
   };
 
   const getJudgeRank = (name, judgeId) => {
-    const list = judgeScores[judgeId] || [];
-    const found = list.find(s => s.name === name);
-    if (found && found.rank != null) return found.rank;
-    // Fallback: compute midrank client-side if the backend hasn't ranked yet.
-    const ranked = rankValues(
-      list.map(s => ({ ...s, value: s.total })),
-      { method: tieMethodsFor(data.settings || {}).judge }
-    );
-    const r = ranked.find(s => s.name === name);
-    return r ? r.rank : null;
+    const found = (judgeScores[judgeId] || []).find(s => s.name === name);
+    return found && found.rank != null ? found.rank : null;
   };
 
-  const rankValueOf = (c) => (isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2));
+  // Every export states the calculation type, whether it is the official method
+  // or a preview, and the export date.
+  const exportMeta = () => [
+    ['Contest', contestName],
+    ['Calculation', modeLabel],
+    ['Status', meta.isOfficial ? 'Official' : 'Preview (not the official method)'],
+    ['Exported', new Date().toISOString().slice(0, 10)],
+  ];
+  const fileBase = (suffix) => `${contestName}_${suffix}_${modeSlug}${meta.isOfficial ? '' : '_preview'}`;
+  const tieNote  = (c) => c.tie_break || (c.tied ? 'True tie (all criteria equal)' : '');
+  const finalCell = (c) => (isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2));
 
-  const exportStandingsCSV = () => {
-    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average', 'Tie Note'];
-    const rows    = standings.map((c) => [
-      c.rank, c.name,
-      isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2),
-      c.tie_break || (c.tied ? 'True tie (all criteria equal)' : ''),
-    ]);
-    exportToCSV(`${contestName}_standings.csv`, headers, rows);
+  const standingsSheet = () => ({
+    name: 'Final Standings',
+    meta: exportMeta(),
+    headers: ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average', 'Tie Note'],
+    rows: standings.map((c) => [c.rank, c.name, finalCell(c), tieNote(c)]),
+  });
+
+  // Rank Sum: ranks only (never raw scores). Average: scores only.
+  const summarySheet = () => {
+    const judgeHeaders = judgeIds.map((jId) => (isRankMode ? `Judge ${jId} Rank` : `Judge ${jId} Score`));
+    return {
+      name: 'Judge Summary',
+      meta: exportMeta(),
+      headers: ['Place', 'Contestant', ...judgeHeaders, isRankMode ? 'Rank Sum' : 'Final Avg'],
+      rows: standings.map((c) => [
+        c.rank, c.name,
+        ...judgeIds.map((jId) => {
+          if (isRankMode) return getJudgeRank(c.name, jId) ?? '-';
+          const score = getJudgeScore(c.name, jId);
+          return score !== null ? score.toFixed(2) : '-';
+        }),
+        finalCell(c),
+      ]),
+    };
   };
 
-  const exportStandingsXLSX = () => {
-    const headers = ['Rank', 'Contestant', isRankMode ? 'Rank Sum' : 'Final Average', 'Tie Note'];
-    const rows    = standings.map((c) => [
-      c.rank, c.name,
-      isRankMode ? c.total_rank : parseFloat(c.final_score).toFixed(2),
-      c.tie_break || (c.tied ? 'True tie (all criteria equal)' : ''),
-    ]);
-    exportToXLSX(`${contestName}_standings.xlsx`, { name: 'Final Standings', headers, rows });
-  };
+  const byRank = (a, b) => (Number(a.rank) - Number(b.rank)) || String(a.name).localeCompare(String(b.name));
+  const judgeSheet = (judgeId) => ({
+    name: `Judge ${judgeId}`,
+    meta: exportMeta(),
+    headers: isRankMode ? ['Rank', 'Contestant'] : ['Rank', 'Contestant', 'Total'],
+    rows: [...(judgeScores[judgeId] || [])].sort(byRank).map((row, rIdx) => (
+      isRankMode
+        ? [row.rank ?? rIdx + 1, row.name]
+        : [row.rank ?? rIdx + 1, row.name, parseFloat(row.total).toFixed(2)]
+    )),
+  });
 
-  const exportSummaryCSV = () => {
-    const judgeHeaders = judgeIds.flatMap(jId =>
-      isRankMode ? [`Judge ${jId} Score`, `Judge ${jId} Rank`] : [`Judge ${jId} Score`]
-    );
-    const headers = ['Place', 'Contestant', ...judgeHeaders, isRankMode ? 'Rank Sum' : 'Final Avg'];
-    const rows    = standings.map((c) => {
-      const judgeData = judgeIds.flatMap(jId => {
-        const score = getJudgeScore(c.name, jId);
-        const rank  = getJudgeRank(c.name, jId);
-        return isRankMode
-          ? [score !== null ? score.toFixed(2) : '—', getOrdinal(rank)]
-          : [score !== null ? score.toFixed(2) : '—'];
-      });
-      return [c.rank, c.name, ...judgeData, rankValueOf(c)];
-    });
-    exportToCSV(`${contestName}_judge_summary.csv`, headers, rows);
-  };
-
-  const exportSummaryXLSX = () => {
-    const judgeHeaders = judgeIds.flatMap(jId =>
-      isRankMode ? [`Judge ${jId} Score`, `Judge ${jId} Rank`] : [`Judge ${jId} Score`]
-    );
-    const headers = ['Place', 'Contestant', ...judgeHeaders, isRankMode ? 'Rank Sum' : 'Final Avg'];
-    const rows    = standings.map((c) => {
-      const judgeData = judgeIds.flatMap(jId => {
-        const score = getJudgeScore(c.name, jId);
-        const rank  = getJudgeRank(c.name, jId);
-        return isRankMode
-          ? [score !== null ? score.toFixed(2) : '—', getOrdinal(rank)]
-          : [score !== null ? score.toFixed(2) : '—'];
-      });
-      return [c.rank, c.name, ...judgeData, rankValueOf(c)];
-    });
-    exportToXLSX(`${contestName}_judge_summary.xlsx`, { name: 'Judge Summary', headers, rows });
-  };
+  const exportStandingsCSV  = () => { const sh = standingsSheet(); exportToCSV(`${fileBase('standings')}.csv`, sh.headers, sh.rows, sh.meta); };
+  const exportStandingsXLSX = () => exportToXLSX(`${fileBase('standings')}.xlsx`, standingsSheet());
+  const exportSummaryCSV    = () => { const sh = summarySheet(); exportToCSV(`${fileBase('judge_summary')}.csv`, sh.headers, sh.rows, sh.meta); };
+  const exportSummaryXLSX   = () => exportToXLSX(`${fileBase('judge_summary')}.xlsx`, summarySheet());
 
   const exportJudgesCSV = () => {
-    const lines = [];
+    const esc = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+    const lines = exportMeta().map((m) => m.map(esc).join(','));
+    lines.push('');
     for (const judgeId of judgeIds) {
-      const scores = [...(judgeScores[judgeId] || [])].sort((a, b) => b.total - a.total);
+      const sheet = judgeSheet(judgeId);
       lines.push(`Judge ${judgeId}`);
-      lines.push(['Rank', 'Contestant', 'Total'].join(','));
-      scores.forEach((row, rIdx) => lines.push([row.rank ?? rIdx + 1, row.name, parseFloat(row.total).toFixed(2)].join(',')));
+      lines.push(sheet.headers.join(','));
+      sheet.rows.forEach((r) => lines.push(r.map(esc).join(',')));
       lines.push('');
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
-    a.href = url; a.download = `${contestName}_judge_breakdowns.csv`; a.click();
+    a.href = url; a.download = `${fileBase('judge_breakdowns')}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
 
-  const exportJudgesXLSX = () => {
-    const sheets = judgeIds.map((judgeId) => {
-      const scores = [...(judgeScores[judgeId] || [])].sort((a, b) => b.total - a.total);
-      return {
-        name:   `Judge ${judgeId}`,
-        headers: ['Rank', 'Contestant', 'Total'],
-        rows: scores.map((row, rIdx) => [
-          row.rank ?? rIdx + 1,
-          row.name,
-          parseFloat(row.total).toFixed(2),
-        ]),
-      };
-    });
-    exportToXLSX(`${contestName}_judge_breakdowns.xlsx`, sheets);
-  };
+  const exportJudgesXLSX = () => exportToXLSX(`${fileBase('judge_breakdowns')}.xlsx`, judgeIds.map(judgeSheet));
 
-  const exportStandingsPNG = () => exportToPNG('table-standings', `${contestName}_standings.png`);
-  const exportSummaryPNG   = () => exportToPNG('table-summary',   `${contestName}_judge_summary.png`);
-  const exportJudgesPNG    = () => exportToPNG('table-judges',    `${contestName}_judge_breakdowns.png`);
+  const exportStandingsPNG = () => exportToPNG('table-standings', `${fileBase('standings')}.png`);
+  const exportSummaryPNG   = () => exportToPNG('table-summary',   `${fileBase('judge_summary')}.png`);
+  const exportJudgesPNG    = () => exportToPNG('table-judges',    `${fileBase('judge_breakdowns')}.png`);
 
   const handleExportAll = (selected, format) => {
     const batch = [];
@@ -329,10 +348,24 @@ const LeaderBoard = () => {
       <HeroBanner contestName={contestName} isRankMode={isRankMode} />
 
       <div className="max-w-5xl xl:max-w-[1440px] 2xl:max-w-[1920px] 3xl:max-w-[2560px] 4xl:max-w-[3200px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+        <CalculationSwitch
+          value={selectedMode || meta.mode}
+          displayMode={meta.mode}
+          configuredMode={meta.configuredMode}
+          isOfficial={meta.isOfficial}
+          switching={switching}
+          error={switchError}
+          confirming={confirming}
+          onChange={handleModeChange}
+          onMakeOfficial={() => setConfirmOpen(true)}
+          onOpenAgreement={() => navigate('/admin/agreement')}
+        />
+
         <ExportAllPanel onExportAll={handleExportAll} />
 
         <AiResultsSummary />
 
+        <div aria-busy={switching} className={`space-y-6 sm:space-y-8 transition-opacity ${switching ? 'opacity-60 pointer-events-none' : ''}`}>
         <Table1FinalStandings
           standings={standings}
           isRankMode={isRankMode}
@@ -357,13 +390,25 @@ const LeaderBoard = () => {
         <Table3JudgeBreakdowns
           judgeIds={judgeIds}
           judgeScores={judgeScores}
+          isRankMode={isRankMode}
           onCSV={exportJudgesCSV}
           onPNG={exportJudgesPNG}
           onXLSX={exportJudgesXLSX}
         />
+        </div>
 
         <RefreshBar onRefresh={() => fetchResults(false)} lastRefresh={lastRefresh} />
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        danger={false}
+        title={`Set ${modeLabel} as the official method?`}
+        message={`Official standings, the public scoreboard and exports will use ${modeLabel}. Submitted scores are not changed, and this change is recorded in the audit log.`}
+        confirmLabel={confirming ? 'Saving...' : 'Set as official'}
+        onConfirm={makeOfficial}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 };

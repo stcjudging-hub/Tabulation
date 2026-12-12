@@ -20,8 +20,10 @@ const csvEscape = (v) => {
  * @param {string[]} headers Column headers
  * @param {Array<Array<string|number|null|undefined>>} rows Row data
  */
-export function exportToCSV(filename, headers, rows) {
+export function exportToCSV(filename, headers, rows, meta = []) {
   const lines = [
+    // Optional [label, value] header rows (calculation type, official/preview, date…)
+    ...(meta.length ? [...meta.map((m) => m.map(csvEscape).join(',')), ''] : []),
     headers.map(csvEscape).join(','),
     ...rows.map((r) => r.map(csvEscape).join(',')),
   ];
@@ -41,19 +43,20 @@ const normalizeSheets = (sheets) => {
     name: s.name || `Sheet${i + 1}`,
     headers: s.headers || [],
     rows: s.rows || [],
+    meta: s.meta || [],
   }));
 };
 
 /**
  * Downloads a true .xlsx workbook (one or more sheets).
  * @param {string} filename e.g. "standings.xlsx"
- * @param {Array<{name?: string, headers: string[], rows: unknown[][]}> | {headers: string[], rows: unknown[][]}} sheets
+ * @param {Array<{name?: string, headers: string[], rows: unknown[][], meta?: string[][]}> | {headers: string[], rows: unknown[][], meta?: string[][]}} sheets
  *        A single sheet object, or an array of sheets (one worksheet each).
  */
 export function exportToXLSX(filename, sheets) {
   const wb = XLSX.utils.book_new();
-  normalizeSheets(sheets).forEach(({ name, headers, rows }) => {
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  normalizeSheets(sheets).forEach(({ name, headers, rows, meta }) => {
+    const ws = XLSX.utils.aoa_to_sheet([...(meta.length ? [...meta, []] : []), headers, ...rows]);
     // Excel sheet names are capped at 31 chars and cannot contain \ / ? * [ ]
     const safe = name.replace(/[\\/?*[\]]/g, '-').slice(0, 31) || 'Sheet';
     XLSX.utils.book_append_sheet(wb, ws, safe);

@@ -17,6 +17,8 @@
 // average on the highest-weight criterion, then the next-highest, and so on.
 // See rankWithTieBreakers().
 
+const HttpError = require('./http-error');
+
 const EPSILON = 1e-9;
 const VALID_METHODS = new Set(['shared', 'midrank', 'sequential']);
 
@@ -163,9 +165,12 @@ function rankWithTieBreakers(entries, { ascending = false, method = 'shared', la
 // midrank in rank-sum mode (the standard, so tied contestants are neither
 // rewarded nor penalised in the sum) and shared otherwise. Custom contests use
 // the admin's chosen tie_break_method for both.
-function tieMethodsFor(settings = {}) {
+function tieMethodsFor(settings = {}, modeOverride) {
   const isCustom = settings.computation_type === 'custom';
-  const base = isCustom ? (settings.custom_base || 'average') : (settings.computation_type || 'average');
+  const configured = isCustom ? (settings.custom_base || 'average') : (settings.computation_type || 'average');
+  // A preview override ('average' | 'rank') only swaps the BASE calculation; the
+  // tie-numbering policy configured for custom contests is preserved.
+  const base = modeOverride === 'rank' || modeOverride === 'average' ? modeOverride : configured;
   if (isCustom) {
     const m = normalizeMethod(settings.tie_break_method, 'shared');
     return { base, final: m, judge: m };
@@ -173,11 +178,23 @@ function tieMethodsFor(settings = {}) {
   return { base, final: 'shared', judge: base === 'rank' ? 'midrank' : 'shared' };
 }
 
+// Validates a calculation-type value from a request. Accepts the project's
+// stored names ('average' | 'rank') and the short alias 'avg'.
+// Returns 'average' | 'rank', or null when absent; throws on anything else.
+function parseCalcMode(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const v = String(value).toLowerCase();
+  if (v === 'avg' || v === 'average') return 'average';
+  if (v === 'rank' || v === 'ranksum') return 'rank';
+  throw new HttpError(400, "Unsupported calculation type. Use 'average' or 'rank'.");
+}
+
 module.exports = {
   assignRanks,
   rankValues,
   rankWithTieBreakers,
   tieMethodsFor,
+  parseCalcMode,
   normalizeMethod,
   valuesEqual,
   numeric,

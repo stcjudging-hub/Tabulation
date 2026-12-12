@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/data.controller');
 const streamCtrl = require('../controllers/ai-stream.controller');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PUBLIC ROUTES — no auth required
@@ -23,6 +23,12 @@ router.get('/get-all-data', ctrl.getAllData);
 router.get('/ai-models', ctrl.aiModels);
 router.get('/leaderboard', ctrl.leaderboard);
 router.get('/judge/ids', ctrl.judgeIds);
+
+// ── Final Result: mode-aware snapshot, audited official method, agreement stats ──
+router.get('/results', requireAdmin, ctrl.results);
+router.post('/results/official', requireAdmin, ctrl.setOfficialMode);
+router.get('/results/audit', requireAdmin, ctrl.calculationAudit);
+router.get('/agreement', requireAdmin, ctrl.agreement);
 router.get('/judge/my-scores', ctrl.judgeMyScores);
 router.delete('/reset-data', ctrl.resetData);
 router.post('/save-config', ctrl.saveConfig);

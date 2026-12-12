@@ -1,7 +1,8 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
 const aiModels = require('../ai/ai-models');
-const { rankValues, rankWithTieBreakers, tieMethodsFor, numeric, round2 } = require('../utils/ranks');
+const crypto = require('crypto');
+const { rankValues, rankWithTieBreakers, tieMethodsFor, parseCalcMode, numeric, round2 } = require('../utils/ranks');
 const { PRESENCE_WINDOW_HOURS } = require('./session.service');
 const { DEFAULT_PROVIDER, DEFAULT_MODEL, coalesceProvider, coalesceModel } = aiModels;
 const { cacheGetJson, cacheSetJson, cacheDel, cacheDelPattern, CACHE_TTL_SECONDS } = require('../utils/mem-cache');
@@ -110,7 +111,8 @@ async function invalidateSchoolCaches(schoolId, { system = false, ui = true } = 
 // (shared 1,1,3 by default; custom contests use tie_break_method).
 //
 // All comparisons happen at the 2-decimal precision the UI displays.
-async function computeLeaderboard(schoolId) {
+async function computeLeaderboard(schoolId, mode) {
+  const calcMode = parseCalcMode(mode);
   const [settings] = await pool.execute(
     `SELECT computation_type, custom_base, tie_break_method, judge_count
        FROM settings
@@ -120,8 +122,14 @@ async function computeLeaderboard(schoolId) {
 
   if (!settings[0]) return null;
 
-  const methods = tieMethodsFor(settings[0]);
+  const [criteria, rows] = await readScoreSnapshot(schoolId);
+  return leaderboardFromRows(settings[0], criteria, rows, calcMode);
+}
 
+// One criteria read + one raw scores read. Everything the Final Result page
+// shows is derived from this snapshot in JS, so the standings, judge summary
+// and judge breakdowns can never disagree.
+async function readScoreSnapshot(schoolId) {
   const [criteria] = await pool.execute(
     `SELECT id, name, percentage
        FROM criteria
@@ -129,9 +137,6 @@ async function computeLeaderboard(schoolId) {
       ORDER BY percentage DESC, id ASC`,
     [schoolId]
   );
-
-  // One raw read; every number below is derived from it in JS so the main
-  // value and the tie-breakers can never disagree.
   const [rows] = await pool.execute(
     `SELECT s.judge_id, s.contestant_id, s.criterion_id, s.score_value,
             c.name, c.entry_number
@@ -141,6 +146,15 @@ async function computeLeaderboard(schoolId) {
       WHERE s.school_id = ?`,
     [schoolId, schoolId, schoolId]
   );
+  return [criteria, rows];
+}
+
+// Pure: settings + snapshot → ranked standings. `calcMode` ('average' | 'rank' |
+// null) overrides the configured base calculation WITHOUT touching settings.
+// In rank mode the result carries no raw-score-derived field (final_score).
+function leaderboardFromRows(settingsRow, criteria, rows, calcMode = null) {
+  const methods = tieMethodsFor(settingsRow, calcMode);
+  const settings = [settingsRow];
 
   const byContestant = new Map();
   for (const r of rows) {
@@ -238,7 +252,6 @@ async function computeLeaderboard(schoolId) {
     name:         t.name,
     entry_number: t.entry_number,
     total_rank:   t.total_rank,
-    final_score:  t.final_score,
     rank:         t.rank,
     tied:         t.tied,
     tie_break:    t.tie_break,
@@ -257,13 +270,17 @@ async function getJudgeIds(schoolId) {
   return rows.map(r => r.judge_id);
 }
 
-// ── CONTESTANT TOTALS FOR A SINGLE JUDGE ──
-async function getJudgeScores(schoolId, judgeId) {
+// `mode` ('average' | 'rank') is optional: null → configured mode. In rank mode
+// the raw `total` is withheld (rank only), so rank-mode responses never expose
+// raw scores. Callers that need the judge's own totals (my-scores) pass 'average'
+// explicitly via { includeTotal: true }.
+async function getJudgeScores(schoolId, judgeId, mode, { includeTotal } = {}) {
+  const calcMode = parseCalcMode(mode);
   const [settings] = await pool.execute(
     `SELECT computation_type, custom_base, tie_break_method FROM settings WHERE school_id = ? LIMIT 1`,
     [schoolId]
   );
-  const { judge: tieMethod } = tieMethodsFor(settings[0] || {});
+  const methods = tieMethodsFor(settings[0] || {}, calcMode);
 
   const [scores] = await pool.execute(
     `SELECT c.id, c.name, c.entry_number, SUM(s.score_value) AS total
@@ -276,16 +293,154 @@ async function getJudgeScores(schoolId, judgeId) {
 
   const ranked = rankValues(
     scores.map(r => ({ ...r, total: numeric(r.total), value: numeric(r.total) })),
-    { method: tieMethod, ascending: false }
+    { method: methods.judge, ascending: false }
   );
 
+  const hideTotal = methods.base === 'rank' && !includeTotal;
   return ranked.map(r => ({
     id:           r.id,
     name:         r.name,
     entry_number: r.entry_number,
-    total:        r.total,
+    ...(hideTotal ? {} : { total: r.total }),
     rank:         r.rank,
   }));
+}
+
+// ── FINAL RESULT SNAPSHOT (one read → standings + every judge's view) ──
+// Authenticated, mode-aware replacement for the per-judge request fan-out.
+async function getResults(schoolId, mode) {
+  const calcMode = parseCalcMode(mode);
+  const [settings] = await pool.execute(
+    `SELECT computation_type, custom_base, tie_break_method, judge_count
+       FROM settings WHERE school_id = ? LIMIT 1`,
+    [schoolId]
+  );
+  if (!settings[0]) return null;
+
+  const methods = tieMethodsFor(settings[0], calcMode);
+  const configured = tieMethodsFor(settings[0]).base;
+  const [criteria, rows] = await readScoreSnapshot(schoolId);
+
+  const standings = leaderboardFromRows(settings[0], criteria, rows, calcMode);
+  const matrix = judgeRankMatrix(rows, methods.judge);
+
+  const judgeIds = [...matrix.keys()].sort((a, b) => (Number(a) - Number(b)) || String(a).localeCompare(String(b)));
+  const hideTotal = methods.base === 'rank';
+  const judges = {};
+  for (const jid of judgeIds) {
+    judges[jid] = matrix.get(jid).map((e) => ({
+      id: e.id, name: e.name, entry_number: e.entry_number,
+      ...(hideTotal ? {} : { total: e.total }),
+      rank: e.rank,
+    }));
+  }
+
+  return {
+    mode: methods.base,
+    configuredMode: configured,
+    isOfficial: methods.base === configured,
+    snapshot: snapshotId(rows, criteria),
+    judgeIds,
+    standings,
+    judges,
+  };
+}
+
+// judge_id → ranked [{ id, name, entry_number, total, rank }] from raw rows.
+function judgeRankMatrix(rows, method = 'midrank') {
+  const per = new Map(); // judge → Map(contestant → entry)
+  for (const r of rows) {
+    const jid = String(r.judge_id);
+    if (!per.has(jid)) per.set(jid, new Map());
+    const m = per.get(jid);
+    const e = m.get(r.contestant_id) || { id: r.contestant_id, name: r.name, entry_number: r.entry_number, total: 0 };
+    e.total += numeric(r.score_value);
+    m.set(r.contestant_id, e);
+  }
+  const out = new Map();
+  for (const [jid, m] of per) {
+    out.set(jid, rankValues(
+      [...m.values()].map((e) => ({ ...e, value: e.total })),
+      { method, ascending: false }
+    ));
+  }
+  return out;
+}
+
+// Stable fingerprint of the score data + weights a result was computed from.
+function snapshotId(rows, criteria) {
+  const h = crypto.createHash('sha256');
+  rows
+    .map((r) => `${r.judge_id}|${r.contestant_id}|${r.criterion_id}|${numeric(r.score_value)}`)
+    .sort()
+    .forEach((line) => h.update(line + '|'));
+  criteria.forEach((c) => h.update(`c${c.id}:${numeric(c.percentage)}|`));
+  return h.digest('hex').slice(0, 16);
+}
+
+// ── OFFICIAL CALCULATION METHOD (audited) ──
+// Previews never persist. This is the ONLY path that changes the method the
+// school's official results use. Custom contests keep their tie policy: only
+// custom_base changes. Original scores are never touched.
+async function setOfficialMode(schoolId, adminId, mode, reason) {
+  const calcMode = parseCalcMode(mode);
+  if (!calcMode) throw new HttpError(400, "calculation type is required ('average' or 'rank').");
+  const note = reason == null ? null : String(reason).trim().slice(0, 255) || null;
+
+  const connection = await pool.getConnection();
+  let previous;
+  let snapshot;
+  try {
+    await connection.beginTransaction();
+    const [rows] = await connection.execute(
+      'SELECT id, computation_type, custom_base FROM settings WHERE school_id = ? LIMIT 1 FOR UPDATE',
+      [schoolId]
+    );
+    if (!rows[0]) throw new HttpError(404, 'No settings found for this school.');
+    const isCustom = rows[0].computation_type === 'custom';
+    previous = isCustom ? (rows[0].custom_base || 'average') : (rows[0].computation_type || 'average');
+
+    if (previous === calcMode) {
+      await connection.rollback();
+      return { changed: false, mode: calcMode, previous };
+    }
+
+    if (isCustom) {
+      await connection.execute('UPDATE settings SET custom_base = ? WHERE school_id = ?', [calcMode, schoolId]);
+    } else {
+      await connection.execute('UPDATE settings SET computation_type = ? WHERE school_id = ?', [calcMode, schoolId]);
+    }
+
+    const [criteria, scoreRows] = await readScoreSnapshot(schoolId);
+    snapshot = snapshotId(scoreRows, criteria);
+    await connection.execute(
+      `INSERT INTO calculation_audit
+         (school_id, admin_id, action, previous_type, new_type, snapshot_id, reason)
+       VALUES (?, ?, 'set_official', ?, ?, ?, ?)`,
+      [schoolId, adminId || null, previous, calcMode, snapshot, note]
+    );
+    await connection.commit();
+  } catch (err) {
+    try { await connection.rollback(); } catch { /* already rolled back */ }
+    if (err instanceof HttpError) throw err;
+    throw new HttpError(500, 'Failed to update the official calculation method: ' + err.message);
+  } finally {
+    connection.release();
+  }
+
+  await invalidateSchoolCaches(schoolId, { system: true, ui: false });
+  try { await addHistory(schoolId); } catch (e) { console.warn('history entry failed:', e.message); }
+  return { changed: true, mode: calcMode, previous, snapshot };
+}
+
+async function getCalculationAudit(schoolId, limit = 50) {
+  const n = Math.min(200, Math.max(1, Number(limit) || 50));
+  const [rows] = await pool.query(
+    `SELECT id, admin_id, action, previous_type, new_type, snapshot_id, reason, created_at
+       FROM calculation_audit WHERE school_id = ? ORDER BY id DESC LIMIT ?`,
+    [schoolId, n]
+  );
+  return rows;
 }
 
 // ── RESET ALL DATA FOR A SCHOOL (transaction) ──
@@ -656,6 +811,12 @@ module.exports = {
   computeLeaderboard,
   getJudgeIds,
   getJudgeScores,
+  getResults,
+  readScoreSnapshot,
+  judgeRankMatrix,
+  snapshotId,
+  setOfficialMode,
+  getCalculationAudit,
   resetData,
   saveConfig,
   saveSystemConfig,

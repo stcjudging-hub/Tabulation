@@ -44,6 +44,17 @@ function requireAuth(req, res, next) {
     });
 }
 
+// ── requireAdmin ───────────────────────────────────────────────────────────
+// Run AFTER requireAuth. requireAuth only proves a valid school session; judge
+// tokens carry a school_id too, so endpoints that expose standings analysis or
+// change official settings must additionally require an ADMIN identity.
+function requireAdmin(req, res, next) {
+  if (!req.admin || req.admin.role === 'judge' || !req.admin.admin_id) {
+    return res.status(403).json({ error: 'Administrator access required.' });
+  }
+  next();
+}
+
 // ── requireJudge ────────────────────────────────────────────────────────────
 // Verifies a JUDGE JWT (role === 'judge') and injects req.school_id from the
 // token itself. Judge data endpoints NEVER trust a school_id supplied in the
@@ -99,4 +110,4 @@ function protect(req, res, next) {
   }
 }
 
-module.exports = { requireAuth, requireJudge, protect };
+module.exports = { requireAuth, requireAdmin, requireJudge, protect };
