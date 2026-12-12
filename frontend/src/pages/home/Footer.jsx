@@ -3,6 +3,7 @@ import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
 import ContactUsModal from './ContactUsModal';
 
+import { APP_NAME } from '../../config/branding';
 export default function Footer() {
   const [openModal, setOpenModal] = useState(null); // 'privacy' | 'terms' | 'contact' | null
 
@@ -21,10 +22,10 @@ export default function Footer() {
               className="text-lg sm:text-xl font-bold text-[#14201A] mb-4"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
-              USAL
+              {APP_NAME}
             </div>
             <div className="text-xs sm:text-sm text-[#4B5A4D]">
-              © {new Date().getFullYear()} USAL. All rights reserved.
+              © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import ModalShell from './ModalShell';
 
+import { APP_NAME } from '../../config/branding';
 export default function PrivacyPolicyModal({ open, onClose }) {
   return (
     <ModalShell
@@ -11,15 +12,15 @@ export default function PrivacyPolicyModal({ open, onClose }) {
       subtitle="Last updated: January 2025"
     >
       <p>
-        USAL ("the Platform") is a judging and score tabulation system used to run competitions,
-        pageants, and school events. This policy explains what information we collect from
+        {APP_NAME} ("the Platform") is a judging and score tabulation system used to run competitions,
+        pageants, and institutional events. This policy explains what information we collect from
         administrators, judges, and contestants, and how it is used.
       </p>
 
       <div>
         <h4 className="font-bold text-[#14201A] text-sm mb-1.5">Information We Collect</h4>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Account details for administrators and judges (name, email, password hash, school/organization).</li>
+          <li>Account details for administrators and judges (name, email, password hash, institution/organization).</li>
           <li>Contestant records entered by administrators (name, number, category, photo if uploaded).</li>
           <li>Scores, rubric entries, and comments submitted by judges during live events.</li>
           <li>Basic device and usage data (IP address, browser type) for security and troubleshooting.</li>
@@ -40,7 +41,7 @@ export default function PrivacyPolicyModal({ open, onClose }) {
         <h4 className="font-bold text-[#14201A] text-sm mb-1.5">Data Storage & Security</h4>
         <p>
           Scores and account data are stored in an encrypted database and are only accessible to
-          the school/organization that created the event. Judge scores are locked once submitted
+          the institution/organization that created the event. Judge scores are locked once submitted
           and cannot be altered without administrator override, which is logged.
         </p>
       </div>

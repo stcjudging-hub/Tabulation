@@ -7,6 +7,7 @@ import {
 import { clearActiveSchoolId } from '../../../utils/judge';
 import { logoutRemote, clearJudgeSession } from '../../../services/session';
 
+import { APP_NAME } from '../../../config/branding';
 export default function HeaderCompact({ sysConfig, contestName, selectedJudge, judgeCount, updateJudge, isJudgeLocked }) {
   const primary   = sysConfig.primary_color   || '#1B4332';
   const secondary = sysConfig.secondary_color || '#2D6A4F';
@@ -46,7 +47,7 @@ export default function HeaderCompact({ sysConfig, contestName, selectedJudge, j
           )}
           <div className="leading-tight hidden sm:block">
             <div className="font-semibold text-[13px] text-white max-w-[110px] truncate">
-              {sysConfig.portal_name || 'Veridict'}
+              {sysConfig.portal_name || APP_NAME}
             </div>
             <div className="text-[10px] text-white/50 max-w-[110px] truncate">
               {sysConfig.school_name || 'Judge Portal'}

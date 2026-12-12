@@ -1,4 +1,5 @@
 import React, {useEffect } from 'react';
+import { APP_NAME } from '../../../config/branding';
 import {
   CheckCircle,
 
@@ -93,8 +94,8 @@ const SystemConfigSection = ({
       {configTab === 'branding' && (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
-            <div><div className="field-label">School Name</div><input className="field-input" placeholder="e.g. Harvard University" value={schoolName} onChange={e => setSchoolName(e.target.value)} /></div>
-            <div><div className="field-label">Portal Name</div><input className="field-input" placeholder="e.g. Veridict" value={portalName} onChange={e => setPortalName(e.target.value)} /></div>
+            <div><div className="field-label">Institution Name</div><input className="field-input" placeholder="Your institution or organization" value={schoolName} onChange={e => setSchoolName(e.target.value)} /></div>
+            <div><div className="field-label">Portal Name</div><input className="field-input" placeholder="e.g. Annual Talent Showcase" value={portalName} onChange={e => setPortalName(e.target.value)} /></div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
             <LogoUploadField label="School Logo" value={schoolLogo} onChange={setSchoolLogo} />
@@ -140,7 +141,7 @@ const SystemConfigSection = ({
               </div>
             </div>
           </div>
-          <div><div className="field-label">Footer Text</div><input className="field-input" placeholder="e.g. Powered by Veridict" value={footerText} onChange={e => setFooterText(e.target.value)} /></div>
+          <div><div className="field-label">Footer Text</div><input className="field-input" placeholder="e.g. Hosted by your institution" value={footerText} onChange={e => setFooterText(e.target.value)} /></div>
         </>
       )}
 
@@ -195,19 +196,11 @@ const SystemConfigSection = ({
           <div style={{ background: primary, padding: '16px 20px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>{portalName || 'Veridict'}</div>
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', marginTop: 4, maxWidth: 240, lineHeight: 1.5 }}>
-                  Professional judging and tabulation platform for Catholic schools and academic institutions in the Philippines.
-                </div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>{portalName || APP_NAME}</div>
               </div>
-             
             </div>
-            <div style={{ height: 1, background: 'rgba(255,255,255,0.1)', margin: '0 0 12px' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>© {new Date().getFullYear()} {schoolName || 'Veridict'}. All rights reserved.</div>
-              <div style={{ display: 'flex', gap: 14, fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
-                {['Privacy', 'Security', 'Support'].map(link => <span key={link} style={{ cursor: 'pointer' }}>{link}</span>)}
-              </div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>© {new Date().getFullYear()} {schoolName || APP_NAME}. All rights reserved.</div>
             </div>
           </div>
         </div>

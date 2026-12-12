@@ -16,9 +16,9 @@ import { setActiveSchoolId } from '../../utils/getSchoolId';
 import { setJudgeToken, getJudgePageUrl } from '../../utils/judge';
 import { judgeRefreshKey } from '../../services/session';
 
+import { APP_NAME } from '../../config/branding';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
-const LOGO_SRC = '/img/USAL_LOGO.png';
 const BG_IMAGE_SRC = '/img/right-panel.png';
 
 const JudgeLoginPage = () => {
@@ -161,11 +161,12 @@ const JudgeLoginPage = () => {
               <ArrowLeft size={20} />
             </button>
 
-            <img
-              src={LOGO_SRC}
-              alt="Logo"
-              className="h-14 w-14 object-contain"
-            />
+            <span
+              className="text-lg font-semibold tracking-tight text-[#1B4332]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              {APP_NAME}
+            </span>
 
             <div className="w-8" />
           </div>
@@ -182,7 +183,7 @@ const JudgeLoginPage = () => {
               Sign in to the Judging Portal
             </h2>
             <p className="text-sm mt-1 text-[#4B5A4D]">
-              Enter the school email and your judge password to start scoring.
+              Enter the institution email and your judge password to start scoring.
             </p>
           </div>
 
@@ -201,14 +202,14 @@ const JudgeLoginPage = () => {
             {/* Email */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 text-[#4B5A4D]">
-                School Email
+                Institution Email
               </label>
               <div className="relative">
                 <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6C7A71]" />
                 <input
                   type="email"
                   required
-                  placeholder="info@school.edu.ph"
+                  placeholder="info@institution.edu"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                   disabled={loading}

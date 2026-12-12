@@ -5,6 +5,7 @@ import { clearActiveSchoolId } from '../../../utils/judge';
 import { logoutRemote, clearJudgeSession } from '../../../services/session';
 
 
+import { APP_NAME } from '../../../config/branding';
 export default function HeaderElevated({ sysConfig, contestName, selectedJudge, judgeCount, updateJudge, isJudgeLocked }) {
   const primary   = sysConfig.primary_color   || '#1B4332';
   const secondary = sysConfig.secondary_color || '#2D6A4F';
@@ -54,7 +55,7 @@ export default function HeaderElevated({ sysConfig, contestName, selectedJudge, 
         {/* Portal / school name */}
         <div className="border-r border-gray-200 pr-4 shrink-0">
           <div className="font-extrabold text-[13px] text-[#14201A] leading-tight max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap">
-            {sysConfig.portal_name || 'Veridict'}
+            {sysConfig.portal_name || APP_NAME}
           </div>
           <div className="text-[10px] text-gray-500 mt-0.5 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap">
             {sysConfig.school_name || 'Official Judging Portal'}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APP_NAME } from '../../../config/branding';
 import {
    Menu, User
 } from 'lucide-react';
@@ -44,7 +45,7 @@ export default function JudgeHeader({
                 className="font-extrabold text-sm text-white leading-tight"
                 style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
               >
-                {sysConfig.portal_name || 'Veridict'}
+                {sysConfig.portal_name || APP_NAME}
               </div>
             </div>
           </div>

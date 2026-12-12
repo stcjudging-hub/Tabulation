@@ -21,9 +21,9 @@ import { USALoader } from '../../components/ui';
 import { setActiveSchoolId } from '../../utils/getSchoolId';
 import { adminRefreshKey } from '../../services/session';
 
+import { APP_NAME } from '../../config/branding';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
-const LOGO_SRC = '/img/USAL_LOGO.png';
 const BG_IMAGE_SRC = '/img/right-panel.png';
 
 const AdminLogin = () => {
@@ -140,11 +140,12 @@ const AdminLogin = () => {
               <ArrowLeft size={20} />
             </button>
 
-            <img
-              src={LOGO_SRC}
-              alt="Logo"
-              className="h-14 w-14 object-contain"
-            />
+            <span
+              className="text-lg font-semibold tracking-tight text-[#1B4332]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              {APP_NAME}
+            </span>
 
             <div className="w-8" />
           </div>

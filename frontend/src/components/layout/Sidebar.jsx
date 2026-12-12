@@ -7,6 +7,8 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import apiClient from "../../services/api";
 import { logoutRemote, clearAdminSession } from "../../services/session";
 
+import { APP_NAME } from '../../config/branding';
+import InstitutionAvatar from '../common/InstitutionAvatar';
 // Same nav list used by Dashboard for the mobile drawer
 export const navItems = [
   { id: "overview",    label: "Overview",     icon: <LayoutGrid  size={15}/> },
@@ -45,18 +47,13 @@ export default function Sidebar({ activeNav, setActiveNav, dark, setDark }) {
     window.location.href = "/login";
   };
 
-  const portalName = sysConfig.portal_name || "CompPortal";
+  const portalName = sysConfig.portal_name || APP_NAME;
 
   return (
     <aside aria-label="Admin navigation" className="sidebar-dark w-56 shrink-0 flex flex-col bg-[#1B4332] border-r border-white/10 sticky top-0 h-screen overflow-y-auto transition-colors duration-250">
       {/* ── Logo / Brand ── */}
       <div className="p-4 flex items-center gap-2.5 border-b border-white/10">
-        <img
-          src="/img/USAL_LOGO.png"
-          alt="Logo"
-          className="w-9 h-9 object-contain rounded-full border border-white/20 shrink-0"
-          onError={(e) => { e.currentTarget.style.display = "none"; }}
-        />
+        <InstitutionAvatar logo={sysConfig.school_logo} name={sysConfig.school_name || portalName} />
         <div className="min-w-0">
           <div className="text-sm font-bold text-white tracking-tight truncate" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
             {portalName}

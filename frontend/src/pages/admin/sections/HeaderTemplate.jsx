@@ -1,3 +1,4 @@
+import { APP_NAME } from '../../../config/branding';
 
 import {
   
@@ -24,7 +25,7 @@ const HEADER_TEMPLATES = [
               </div>
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 12, color: '#fff', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{portalName || 'Veridict'}</div>
+              <div style={{ fontWeight: 800, fontSize: 12, color: '#fff', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{portalName || APP_NAME}</div>
               <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.6)', marginTop: 1 }}>{schoolName || 'Official Judging Portal'}</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 999, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', flexShrink: 0 }}>
@@ -63,7 +64,7 @@ const HEADER_TEMPLATES = [
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingRight: 12, borderRight: '1px solid rgba(255,255,255,0.18)', flexShrink: 0 }}>
               {schoolLogo ? <img src={schoolLogo} alt="logo" style={{ width: 28, height: 28, borderRadius: r, objectFit: 'cover' }} /> : <div style={{ width: 28, height: 28, borderRadius: r, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Building2 size={12} style={{ color: '#fff' }} /></div>}
               <div>
-                <div style={{ fontWeight: 800, fontSize: 11, color: '#fff', lineHeight: 1.1 }}>{portalName || 'Veridict'}</div>
+                <div style={{ fontWeight: 800, fontSize: 11, color: '#fff', lineHeight: 1.1 }}>{portalName || APP_NAME}</div>
                 <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.55)' }}>{schoolName || 'Judge Portal'}</div>
               </div>
             </div>
@@ -100,7 +101,7 @@ const HEADER_TEMPLATES = [
               {schoolLogo ? <img src={schoolLogo} alt="logo" style={{ width: 32, height: 32, borderRadius: r, objectFit: 'cover', display: 'block' }} /> : <div style={{ width: 32, height: 32, borderRadius: r, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Building2 size={14} style={{ color: primary }} /></div>}
             </div>
             <div style={{ borderRight: '1px solid var(--border)', paddingRight: 12, flexShrink: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--text1)', lineHeight: 1.2 }}>{portalName || 'Veridict'}</div>
+              <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--text1)', lineHeight: 1.2 }}>{portalName || APP_NAME}</div>
               <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{schoolName || 'Official Judging Portal'}</div>
             </div>
             <div style={{ flex: 1, paddingLeft: 4, minWidth: 80 }}>

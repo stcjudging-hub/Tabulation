@@ -2,12 +2,13 @@ const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const HttpError = require('../utils/http-error');
 const { assertStrongPassword } = require('../utils/password');
+const { normalizeInstitutionName, assertValidLogo } = require('../utils/institution');
 
 // ── CREATE SCHOOL + ADMIN (atomic) ──
 async function createSchool(body) {
   const {
-    school_name,
-    school_logo,
+    school_name: rawSchoolName,
+    school_logo: rawSchoolLogo,
     school_email,
     school_phone,
     school_address,
@@ -19,9 +20,11 @@ async function createSchool(body) {
     admin_password,
   } = body;
 
-  if (!school_name) {
-    throw new HttpError(400, 'school_name is required.');
+  if (!rawSchoolName) {
+    throw new HttpError(400, 'Institution name is required.');
   }
+  const school_name = normalizeInstitutionName(rawSchoolName);
+  const school_logo = assertValidLogo(rawSchoolLogo, 'Institution logo');
 
   if (!admin_name || !admin_email || !admin_password) {
     throw new HttpError(400, 'Admin name, email, and password are required.');
@@ -168,9 +171,18 @@ async function createSchool(body) {
 }
 
 // ── GET ALL SCHOOLS ──
-async function listSchools() {
-  const [schools] = await pool.execute('SELECT * FROM schools ORDER BY created_at DESC');
-  return schools;
+// Never return credential hashes to API callers.
+function publicSchool(row) {
+  if (!row) return row;
+  // eslint-disable-next-line no-unused-vars
+  const { judge_password, ...safe } = row;
+  return safe;
+}
+
+// Scoped to ONE institution (the caller's); there is no cross-tenant listing.
+async function listSchools(schoolId) {
+  const [schools] = await pool.execute('SELECT * FROM schools WHERE id = ?', [schoolId]);
+  return schools.map(publicSchool);
 }
 
 // ── GET SINGLE SCHOOL ──
@@ -179,15 +191,17 @@ async function getSchoolById(id) {
   if (rows.length === 0) {
     throw new HttpError(404, 'School not found.');
   }
-  return rows[0];
+  return publicSchool(rows[0]);
 }
 
 // ── UPDATE SCHOOL ──
 async function updateSchool(id, body) {
   const {
-    school_name, school_logo, school_email,
+    school_name: rawName, school_logo: rawLogo, school_email,
     school_phone, school_address, subscription_plan, status,
   } = body;
+  const school_name = normalizeInstitutionName(rawName);
+  const school_logo = assertValidLogo(rawLogo, 'Institution logo');
 
   try {
     await pool.execute(
@@ -297,11 +311,11 @@ async function updateSchoolProfile(school_id, body) {
 
   if (school_name !== undefined) {
     fields.push('school_name = ?');
-    values.push(school_name);
+    values.push(normalizeInstitutionName(school_name));
   }
   if (school_logo !== undefined) {
     fields.push('school_logo = ?');
-    values.push(school_logo || null);
+    values.push(assertValidLogo(school_logo, 'Institution logo'));
   }
   if (school_email !== undefined) {
     fields.push('school_email = ?');

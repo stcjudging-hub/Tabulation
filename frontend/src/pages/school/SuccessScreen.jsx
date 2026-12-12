@@ -9,7 +9,7 @@ export default function SuccessScreen({ schoolName, adminName, fullAddress, navi
           <Check size={28} className="text-[#1B4332]" />
         </div>
         <div className="w-12 h-[2px] bg-[#C9A227] mx-auto mb-4" />
-        <h2 className="text-2xl font-bold text-[#14201A] mb-2" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>School registered!</h2>
+        <h2 className="text-2xl font-bold text-[#14201A] mb-2" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>Institution registered!</h2>
         <p className="text-sm text-[#4B5A4D] mb-1 leading-relaxed">
           <strong className="text-[#1B4332]">{schoolName}</strong> has been successfully created.
         </p>

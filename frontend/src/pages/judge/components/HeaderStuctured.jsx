@@ -10,6 +10,7 @@ import {
 import { clearActiveSchoolId } from '../../../utils/judge';
 import { logoutRemote, clearJudgeSession } from '../../../services/session';
 
+import { APP_NAME } from '../../../config/branding';
 export default function HeaderStructured({ sysConfig, contestName, selectedJudge, judgeCount, updateJudge, isJudgeLocked }) {
   const primary   = sysConfig.primary_color   || '#1B4332';
   const secondary = sysConfig.secondary_color || '#2D6A4F';
@@ -48,7 +49,7 @@ export default function HeaderStructured({ sysConfig, contestName, selectedJudge
         )}
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-[13px] text-white leading-tight truncate">
-            {sysConfig.portal_name || 'Veridict'}
+            {sysConfig.portal_name || APP_NAME}
           </div>
           <div className="text-[10px] text-white/55 truncate">
             {sysConfig.school_name || 'Official Judging Portal'}

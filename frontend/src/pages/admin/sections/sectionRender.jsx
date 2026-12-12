@@ -9,6 +9,8 @@ import CriteriaManager from './CreteriaManager';
 import AiCriteriaSuggest from './AiCriteriaSuggest';
 import { useContestContext } from '../../../context/ContestContext';
 import { logoutRemote, clearAdminSession } from '../../../services/session';
+import { APP_NAME } from '../../../config/branding';
+import InstitutionAvatar from '../../../components/common/InstitutionAvatar';
 import {
   AIConfigSection, ContestantsSection,
   ContestInfoSection, OverviewSection,
@@ -41,7 +43,7 @@ export const MobileNavDrawer = ({ isOpen, onClose, activeNav, setActiveNav, navI
       .catch(() => {});
   }, []);
 
-  const portalName = sysConfig.portal_name || "CompPortal";
+  const portalName = sysConfig.portal_name || APP_NAME;
 
   return (
     <>
@@ -60,12 +62,7 @@ export const MobileNavDrawer = ({ isOpen, onClose, activeNav, setActiveNav, navI
       >
         {/* Brand header — mirrors desktop sidebar */}
         <div className="p-4 flex items-center gap-2.5 border-b border-white/10">
-          <img
-            src="/img/USAL_LOGO.png"
-            alt="Logo"
-            className="w-9 h-9 object-contain rounded-full border border-white/20 shrink-0"
-            onError={(e) => { e.currentTarget.style.display = "none"; }}
-          />
+          <InstitutionAvatar logo={sysConfig.school_logo} name={sysConfig.school_name || portalName} />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-bold text-white tracking-tight truncate" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
               {portalName}

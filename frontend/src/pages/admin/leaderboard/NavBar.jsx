@@ -1,14 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 
+import { APP_NAME } from '../../../config/branding';
 export default function NavBar() {
   const navigate = useNavigate();
 
   return (
     <nav className="bg-[var(--bg)] sticky top-0 z-50 border-b border-[var(--border)] px-4 sm:px-8 h-14 flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <img src="/img/USAL_LOGO.png" alt="USAL" className="w-9 h-9 object-contain shrink-0" />
-        <span className="hidden md:block text-lg font-semibold text-[var(--text1)] tracking-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>USAL</span>
-      </div>
+      <span className="text-lg font-semibold text-[var(--text1)] tracking-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{APP_NAME}</span>
 
       <button
         type="button"

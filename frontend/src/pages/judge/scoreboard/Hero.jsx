@@ -1,13 +1,7 @@
 export default function Hero({ judgeId, compType, contestName, onRefresh }) {
   return (
     <div className="relative overflow-hidden rounded-sm mb-6 sm:mb-12">
-      {/* Background image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/img/hero.png')" }}
-      />
-      {/* Dark overlay so text stays readable regardless of image */}
-      <div className="absolute inset-0 bg-[#14201A]/80" />
+      <div className="absolute inset-0 bg-[#14201A]" />
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 p-5 sm:p-8 md:p-10">
         <div className="min-w-0">

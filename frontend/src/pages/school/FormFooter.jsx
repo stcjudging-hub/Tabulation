@@ -19,7 +19,7 @@ export default function FormFooter({ status, onSubmit }) {
         {status === 'saving' ? (
           <><Loader size={15} className="animate-spin" /> Creating…</>
         ) : (
-          <>Create School <ChevronRight size={15} /></>
+          <>Create Account <ChevronRight size={15} /></>
         )}
       </button>
     </div>

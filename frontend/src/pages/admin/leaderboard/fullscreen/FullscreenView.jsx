@@ -6,6 +6,7 @@ import Podium from './Podium';
 import CustomizePanel from './CustomizePanel';
 import RankingsTable from './RankingsTable';
 
+import { APP_NAME } from '../../../../config/branding';
 export default function FullscreenView({
   data, standings, isRankMode, onExit, onExportCSV,
   fsConfig, onFsConfigChange, onSave, isSaving, isSaved,
@@ -144,7 +145,7 @@ export default function FullscreenView({
             className="text-[11px] font-bold tracking-[0.15em] uppercase"
             style={{ color: textColor }}
           >
-            Veridict · Live Results
+            {APP_NAME} · Live Results
           </span>
         </div>
 

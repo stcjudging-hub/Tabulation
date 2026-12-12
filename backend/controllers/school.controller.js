@@ -7,7 +7,7 @@ exports.create = async (req, res) => {
 };
 
 exports.list = async (req, res) => {
-  res.json(await schoolService.listSchools());
+  res.json(await schoolService.listSchools(req.school_id));
 };
 
 exports.getById = async (req, res) => {

@@ -55,6 +55,16 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// ── requireOwnSchool ───────────────────────────────────────────────────────
+// For /:id routes: the id in the URL must equal the school_id inside the JWT, so
+// one institution can never read or change another's record by editing the URL.
+function requireOwnSchool(req, res, next) {
+  if (String(req.params.id) !== String(req.school_id)) {
+    return res.status(403).json({ error: 'You can only access your own institution.' });
+  }
+  next();
+}
+
 // ── requireJudge ────────────────────────────────────────────────────────────
 // Verifies a JUDGE JWT (role === 'judge') and injects req.school_id from the
 // token itself. Judge data endpoints NEVER trust a school_id supplied in the
@@ -110,4 +120,4 @@ function protect(req, res, next) {
   }
 }
 
-module.exports = { requireAuth, requireAdmin, requireJudge, protect };
+module.exports = { requireAuth, requireAdmin, requireOwnSchool, requireJudge, protect };

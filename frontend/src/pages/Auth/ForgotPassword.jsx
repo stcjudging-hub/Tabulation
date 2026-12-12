@@ -9,6 +9,7 @@ import {
 import { USALoader } from '../../components/ui';
 import { passwordPolicyError } from '../../utils/validators';
 
+import { APP_NAME } from '../../config/branding';
 const BG_IMAGE_SRC = '/img/right-panel.png';
 
 const ForgotPassword = () => {
@@ -235,11 +236,12 @@ const ForgotPassword = () => {
               <ArrowLeft size={20} />
             </button>
 
-            <img
-              src="/img/USAL_LOGO.png"
-              alt="Logo"
-              className="h-14 w-14 object-contain"
-            />
+            <span
+              className="text-lg font-semibold tracking-tight text-[#1B4332]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              {APP_NAME}
+            </span>
 
             <div className="w-8" />
           </div>

@@ -5,7 +5,7 @@ export default function AddressSection({ loc, errors, setErrors }) {
   return (
     <div>
       <div className="text-xs font-bold tracking-widest uppercase text-[#4B5A4D] flex items-center gap-1.5 mb-3">
-        <MapPin size={12} className="text-[#1B4332]" /> School Address *
+        <MapPin size={12} className="text-[#1B4332]" /> Institution Address *
       </div>
 
       {loc.fullAddress && (

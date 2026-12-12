@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import SignInModal from './SignInModal';
 
+import { APP_NAME } from '../../config/branding';
 export default function Header({ navigate }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
@@ -32,12 +33,7 @@ export default function Header({ navigate }) {
       >
         <div className="flex justify-between items-center max-w-[1280px] xl:max-w-[1600px] 2xl:max-w-[1800px] 3xl:max-w-[2400px] 4xl:max-w-[3000px] mx-auto px-4 sm:px-6 md:px-12 h-20">
           <div className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-[#1B4332] tracking-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
-            <img
-              src="/img/USAL_LOGO.png"
-              alt="Veridict Logo"
-              className="w-12 h-12 sm:w-14 sm:h-14 object-contain flex-shrink-0"
-            />
-            USAL
+            {APP_NAME}
           </div>
 
           {/* Desktop Links */}

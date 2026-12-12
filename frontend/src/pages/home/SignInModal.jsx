@@ -1,11 +1,12 @@
 import { ShieldCheck, Scale, ArrowRight, LogIn } from 'lucide-react';
 import ModalShell from './ModalShell';
 
+import { APP_NAME } from '../../config/branding';
 const roleOptions = [
   {
     key:      'admin',
     title:    'Sign In as Admin',
-    desc:     'Manage your school, contestants, criteria, and live scores.',
+    desc:     'Manage your institution, contestants, criteria, and live scores.',
     path:     '/login',
     icon:     ShieldCheck,
   },
@@ -30,7 +31,7 @@ export default function SignInModal({ open, onClose, navigate }) {
       onClose={onClose}
       icon={LogIn}
       title="Welcome back"
-      subtitle="Sign in to your USAL account"
+      subtitle={`Sign in to your ${APP_NAME} account`}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {roleOptions.map((option) => {
@@ -78,7 +79,7 @@ export default function SignInModal({ open, onClose, navigate }) {
         onClick={() => go('/school')}
         className="w-full flex items-center justify-center gap-1.5 pt-4 mt-1 border-t border-[#E1E8DE] text-[#4B5A4D] hover:text-[#1B4332] transition-colors font-medium text-xs sm:text-sm"
       >
-        Don&apos;t have a school account?
+        Don&apos;t have an institution account?
         <span className="font-bold text-[#1B4332]">Get Started</span>
       </button>
     </ModalShell>

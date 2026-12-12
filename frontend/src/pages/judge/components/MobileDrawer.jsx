@@ -7,6 +7,7 @@ import {JudgeSelector,LogoMark} from './index'
 import { clearActiveSchoolId } from '../../../utils/judge';
 import { logoutRemote, clearJudgeSession } from '../../../services/session';
 
+import { APP_NAME } from '../../../config/branding';
 export default function MobileDrawer({
   isOpen, onClose,
   sysConfig, contestName,
@@ -60,7 +61,7 @@ export default function MobileDrawer({
             <LogoMark sysConfig={sysConfig} size={30} />
             <div>
               <div className="text-sm font-extrabold text-white leading-tight">
-                {sysConfig.portal_name || 'Veridict'}
+                {sysConfig.portal_name || APP_NAME}
               </div>
               {sysConfig.school_name && (
                 <div className="text-[10px] font-medium" style={{ color: 'rgba(255,255,255,0.7)' }}>

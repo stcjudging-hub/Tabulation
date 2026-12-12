@@ -7,6 +7,7 @@ const { PRESENCE_WINDOW_HOURS } = require('./session.service');
 const { DEFAULT_PROVIDER, DEFAULT_MODEL, coalesceProvider, coalesceModel } = aiModels;
 const { cacheGetJson, cacheSetJson, cacheDel, cacheDelPattern, CACHE_TTL_SECONDS } = require('../utils/mem-cache');
 const { addHistory } = require('./history.service');
+const { assertValidLogo } = require('../utils/institution');
 
 const allDataKey      = (schoolId) => `public:get-all-data:${schoolId}`;
 const systemConfigKey = (schoolId) => `public:system-config:${schoolId}`;
@@ -776,6 +777,8 @@ async function saveSystemConfig(schoolId, body) {
     primary_color, secondary_color, footer_text, logo_radius,
     header_template,
   } = body;
+  assertValidLogo(school_logo, 'Institution logo');
+  assertValidLogo(background_logo, 'Background logo');
 
   await pool.execute(
     `INSERT INTO system_config

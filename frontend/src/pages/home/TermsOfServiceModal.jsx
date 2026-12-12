@@ -1,6 +1,7 @@
 import { FileText } from 'lucide-react';
 import ModalShell from './ModalShell';
 
+import { APP_NAME } from '../../config/branding';
 export default function TermsOfServiceModal({ open, onClose }) {
   return (
     <ModalShell
@@ -11,8 +12,8 @@ export default function TermsOfServiceModal({ open, onClose }) {
       subtitle="Last updated: January 2025"
     >
       <p>
-        By creating a school/organization account or joining an event as a judge, you agree to the
-        following terms governing use of the USAL scoring and tabulation platform.
+        By creating an institution/organization account or joining an event as a judge, you agree to the
+        following terms governing use of the {APP_NAME} scoring and tabulation platform.
       </p>
 
       <div>
@@ -20,7 +21,7 @@ export default function TermsOfServiceModal({ open, onClose }) {
         <p>
           Administrators are responsible for the accuracy of contestant data, judge assignments,
           and scoring configurations (weights, computation type, lock settings) entered into the
-          system. USAL is not responsible for results affected by incorrect setup.
+          system. {APP_NAME} is not responsible for results affected by incorrect setup.
         </p>
       </div>
 
@@ -59,7 +60,7 @@ export default function TermsOfServiceModal({ open, onClose }) {
       </div>
 
       <p className="text-xs text-[#6C7A71] pt-2 border-t border-[#E1E8DE]">
-        Continued use of USAL after changes to these terms constitutes acceptance of the revised terms.
+        Continued use of {APP_NAME} after changes to these terms constitutes acceptance of the revised terms.
       </p>
     </ModalShell>
   );

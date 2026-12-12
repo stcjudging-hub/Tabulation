@@ -7,7 +7,6 @@ import {AdminAccountSection,
   SchoolInfoSection,
   SuccessScreen,SubscriptionSection
 } from '../../pages/school/index'
-import { CALABARZON_REGION_CODE, BATANGAS_PROVINCE_CODE } from '../../utils/schoolPresets'
 import { USALoader } from '../../components/ui';
 import { passwordPolicyError } from '../../utils/validators';
 
@@ -17,9 +16,15 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 // UTILITIES
 // ─────────────────────────────────────────────
 
+const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const LOGO_MAX_BYTES = 5 * 1024 * 1024; // source file; the stored copy is resized to <=300px
+
+// Rasterises to a small JPEG (so SVG/scripts can never be stored). Resolves null
+// if the file is not a decodable image.
 const compressImage = (file) => {
   return new Promise((resolve) => {
     const img = new Image();
+    img.onerror = () => resolve(null);
     const url = URL.createObjectURL(file);
     img.onload = () => {
       const MAX = 300;
@@ -55,10 +60,6 @@ function useLocationData() {
   const [selectedProvince, setSelectedProvince] = useState('');
   const [selectedCity,     setSelectedCity]     = useState('');
   const [selectedBarangay, setSelectedBarangay] = useState('');
-
-  // Holds the preset province + city codes until their lists finish loading
-  const pendingPreset = useRef(null);
-  const [presetTick, setPresetTick] = useState(0);
 
   const regionName   = regions.find((r) => r.code === selectedRegion)?.name   || '';
   const provinceName = provinces.find((p) => p.code === selectedProvince)?.name || '';
@@ -146,42 +147,6 @@ function useLocationData() {
     fetchBarangays();
   }, [selectedCity]);
 
-  // Auto-fill the address to a preset school's city (Batangas)
-  function applyPresetLocality(cityCode) {
-    pendingPreset.current = { provinceCode: BATANGAS_PROVINCE_CODE, cityCode };
-    setPresetTick((t) => t + 1);
-    setSelectedRegion(CALABARZON_REGION_CODE);
-    setSelectedProvince('');
-    setSelectedCity('');
-    setSelectedBarangay('');
-  }
-
-  // If the user navigates away from CALABARZON, drop any pending preset
-  useEffect(() => {
-    if (selectedRegion && selectedRegion !== CALABARZON_REGION_CODE) {
-      pendingPreset.current = null;
-    }
-  }, [selectedRegion]);
-
-  // Once the province list loads, apply the pending preset province
-  useEffect(() => {
-    const pending = pendingPreset.current;
-    if (!pending || !provinces.length) return;
-    if (provinces.some((p) => p.code === pending.provinceCode)) {
-      setSelectedProvince(pending.provinceCode);
-    }
-  }, [provinces, presetTick]);
-
-  // Once the city list loads, apply the pending preset city and finish
-  useEffect(() => {
-    const pending = pendingPreset.current;
-    if (!pending || !cities.length) return;
-    if (cities.some((c) => c.code === pending.cityCode)) {
-      setSelectedCity(pending.cityCode);
-      pendingPreset.current = null;
-    }
-  }, [cities, presetTick]);
-
   return {
     regions, provinces, cities, barangays,
     loadingR, loadingP, loadingC, loadingB,
@@ -191,7 +156,6 @@ function useLocationData() {
     selectedBarangay, setSelectedBarangay,
     fullAddress,
     regionName, provinceName, cityName, barangayName,
-    applyPresetLocality,
   };
 }
 
@@ -226,15 +190,22 @@ export default function CreateSchoolForm() {
 
   async function handleLogo(e) {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
+    if (!LOGO_TYPES.includes(file.type)) return setErrors((p) => ({ ...p, school_logo: 'Use a PNG, JPG or WebP image.' }));
+    if (file.size > LOGO_MAX_BYTES) return setErrors((p) => ({ ...p, school_logo: 'Image must be 5 MB or smaller.' }));
     const compressed = await compressImage(file);
+    if (!compressed) return setErrors((p) => ({ ...p, school_logo: 'That file could not be read as an image.' }));
     setField('school_logo', compressed);
   }
 
+  function clearLogo() { setField('school_logo', ''); }
+
   function validate() {
     const e = {};
-    if (!form.school_name.trim())  e.school_name  = 'School name is required.';
-    if (!form.school_email.trim()) e.school_email = 'Email is required.';
+    if (!form.school_name.trim())  e.school_name  = 'Institution or organization name is required.';
+    else if (form.school_name.trim().length < 2 || /[<>]/.test(form.school_name)) e.school_name = 'Enter a valid institution or organization name.'
+    if (!form.school_email.trim()) e.school_email = 'Institution email is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.school_email))
       e.school_email = 'Enter a valid email.';
     if (!loc.selectedRegion)   e.region   = 'Please select a region.';
@@ -243,8 +214,8 @@ export default function CreateSchoolForm() {
     if (!loc.selectedBarangay) e.barangay = 'Please select a barangay.';
     if (!form.judge_password)          e.judge_password = 'Judge password is required.';
     else if (passwordPolicyError(form.judge_password)) e.judge_password = passwordPolicyError(form.judge_password);
-    if (!form.admin_name.trim())  e.admin_name  = 'Admin name is required.';
-    if (!form.admin_email.trim()) e.admin_email = 'Admin email is required.';
+    if (!form.admin_name.trim())  e.admin_name  = 'Administrator name is required.';
+    if (!form.admin_email.trim()) e.admin_email = 'Administrator email is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.admin_email))
       e.admin_email = 'Enter a valid email.';
     if (!form.admin_password)          e.admin_password = 'Password is required.';
@@ -269,7 +240,7 @@ export default function CreateSchoolForm() {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          school_name:       form.school_name,
+          school_name:       form.school_name.trim().replace(/\s+/g, " "),
           school_email:      form.school_email,
           school_phone:      form.school_phone,
           school_address:    loc.fullAddress,
@@ -285,7 +256,7 @@ export default function CreateSchoolForm() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to create school.');
+        throw new Error(data.error || 'Failed to create the institution account.');
       }
 
       setStatus('success');
@@ -343,6 +314,7 @@ export default function CreateSchoolForm() {
             setErrors={setErrors}
             logoRef={logoRef}
             handleLogo={handleLogo}
+            clearLogo={clearLogo}
             loc={loc}
           />
 

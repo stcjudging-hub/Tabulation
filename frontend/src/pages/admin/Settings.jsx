@@ -69,7 +69,7 @@ export default function SettingsPage() {
 
   const handleSaveProfile = async () => {
     if (!schoolName.trim()) {
-      setFormMsg({ type: 'error', text: 'School name is required.' });
+      setFormMsg({ type: 'error', text: 'Institution name is required.' });
       return;
     }
     setSaving(true);
@@ -188,7 +188,7 @@ export default function SettingsPage() {
                   Admin Settings
                 </div>
                 <h1 className="heading-serif text-2xl font-bold tracking-tight text-[var(--text1)]">
-                  School Profile
+                  Institution Profile
                 </h1>
                 <div className="gold-rule mt-2.5" />
               </div>
@@ -212,9 +212,9 @@ export default function SettingsPage() {
           {formMsg && alert(formMsg)}
           {passwordMsg && alert(passwordMsg)}
 
-          {/* School Information */}
+          {/* Institution Information */}
           <div className="panel p-4 sm:p-6 flex flex-col gap-5 sm:gap-6 mb-6">
-            <div className="section-heading" style={{ margin: 0 }}>School Information</div>
+            <div className="section-heading" style={{ margin: 0 }}>Institution Information</div>
 
             <div style={{ maxWidth: 280 }}>
               <LogoUploadField label="School Logo" value={schoolLogo} onChange={setSchoolLogo} readOnly={!editing} />
@@ -222,17 +222,17 @@ export default function SettingsPage() {
 
             <div style={gridStyle}>
               <div>
-                <div className="field-label">School Name *</div>
+                <div className="field-label">Institution Name *</div>
                 <input
                   className="field-input"
-                  placeholder="School name"
+                  placeholder="Institution or organization name"
                   value={schoolName}
                   readOnly={!editing}
                   onChange={(e) => { setSchoolName(e.target.value); setFormMsg(null); }}
                 />
               </div>
               <div>
-                <div className="field-label">School Email *</div>
+                <div className="field-label">Institution Email *</div>
                 <input
                   className="field-input"
                   type="email"
@@ -270,7 +270,7 @@ export default function SettingsPage() {
                 readOnly={!editing}
                 onChange={(e) => setJudgePassword(e.target.value)}
               />
-              <p className="text-[10px] text-[var(--text3)] mt-1">Judges log in with the school email + this password.</p>
+              <p className="text-[10px] text-[var(--text3)] mt-1">Judges log in with the institution email + this password.</p>
               {editing && <StrengthBar pw={judgePassword} />}
             </div>
 

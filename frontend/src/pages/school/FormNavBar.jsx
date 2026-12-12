@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 
+import { APP_NAME } from '../../config/branding';
 export default function FormNavBar({ navigate }) {
   return (
     <nav className="bg-white sticky top-0 z-50">
@@ -7,16 +8,11 @@ export default function FormNavBar({ navigate }) {
 
         {/* Brand */}
         <div className="flex items-center gap-2">
-          <img
-            src="/img/USAL_LOGO.png"
-            alt="Veridict Logo"
-            className="w-8 h-8 sm:w-10 sm:h-10 object-contain flex-shrink-0"
-          />
           <div
             className="text-lg sm:text-2xl font-bold text-[#1B4332] tracking-tight"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
-            USAL
+            {APP_NAME}
           </div>
         </div>
 

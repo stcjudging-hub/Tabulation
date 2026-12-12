@@ -44,7 +44,7 @@ export default function HeroSection({ navigate }) {
           </h1>
 
           <p className="animate-fade-in-up delay-3 text-base sm:text-lg 2xl:text-xl text-[#4B5A4D] mb-8 sm:mb-10 max-w-2xl xl:max-w-3xl leading-relaxed">
-          An AI-assisted web-based platform designed to streamline event judging, manage contestants, and automate score tabulation for school events.
+          An AI-assisted web-based platform designed to streamline event judging, manage contestants, and automate score tabulation for any institution or organization.
           </p>
 
           <div className="animate-fade-in-up delay-4 flex flex-wrap gap-3 sm:gap-4">
@@ -52,7 +52,7 @@ export default function HeroSection({ navigate }) {
               onClick={() => navigate('/school')}
               className="bg-[#1B4332] text-white px-6 sm:px-8 2xl:px-10 py-3 sm:py-4 2xl:py-5 rounded-sm text-xs sm:text-sm 2xl:text-base font-bold flex items-center gap-2 hover:bg-[#123024] transition-all tracking-wide"
             >
-              Create School Account
+              Create Institution Account
               <span className="text-base sm:text-lg leading-none">→</span>
             </button>
             <button

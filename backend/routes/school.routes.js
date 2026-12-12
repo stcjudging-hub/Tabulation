@@ -1,31 +1,25 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/school.controller');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireAdmin, requireOwnSchool } = require('../middleware/auth');
 
 // ── AUTHENTICATED SCHOOL PROFILE ROUTES ──
 // Placed before /:id so Express does not match them as an id parameter.
-router.get('/profile',   requireAuth, ctrl.getProfile);
-router.put('/profile',   requireAuth, ctrl.updateProfile);
-router.post('/profile/change-password', requireAuth, ctrl.updateAdminPassword);
-router.post('/profile/judge-password',  requireAuth, ctrl.updateProfileJudgePassword);
+router.get('/profile',   requireAuth, requireAdmin, ctrl.getProfile);
+router.put('/profile',   requireAuth, requireAdmin, ctrl.updateProfile);
+router.post('/profile/change-password', requireAuth, requireAdmin, ctrl.updateAdminPassword);
+router.post('/profile/judge-password',  requireAuth, requireAdmin, ctrl.updateProfileJudgePassword);
 
-// ── CREATE SCHOOL + ADMIN (atomic) ──
+// ── CREATE SCHOOL + ADMIN (atomic) — public self-registration ──
 router.post('/create', ctrl.create);
 
-// ── GET ALL SCHOOLS ──
-router.get('/', ctrl.list);
+// ── LIST: only the caller's own institution (no cross-tenant listing) ──
+router.get('/', requireAuth, requireAdmin, ctrl.list);
 
-// ── GET SINGLE SCHOOL ──
-router.get('/:id', ctrl.getById);
-
-// ── UPDATE SCHOOL ──
-router.put('/:id', ctrl.update);
-
-// ── UPDATE JUDGE PASSWORD ──
-router.patch('/:id/judge-password', ctrl.updateJudgePassword);
-
-// ── DELETE SCHOOL ──
-router.delete('/:id', ctrl.remove);
+// ── PER-ID ROUTES: administrator + ownership required (judge tokens are refused) ──
+router.get('/:id',                  requireAuth, requireAdmin, requireOwnSchool, ctrl.getById);
+router.put('/:id',                  requireAuth, requireAdmin, requireOwnSchool, ctrl.update);
+router.patch('/:id/judge-password', requireAuth, requireAdmin, requireOwnSchool, ctrl.updateJudgePassword);
+router.delete('/:id',               requireAuth, requireAdmin, requireOwnSchool, ctrl.remove);
 
 module.exports = router;
