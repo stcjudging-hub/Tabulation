@@ -8,14 +8,17 @@ import { usePresence } from '../../hooks/usePresence';
 import { NavBar, HeroBanner, LoadingState, ErrorState, SectionLabel } from './leaderboard/index';
 import Table from '../../components/ui/Table';
 
-const BANDS = [
-  { id: 'Weak',        from: 0,   to: 0.3, color: '#C0392B' },
-  { id: 'Moderate',    from: 0.3, to: 0.5, color: '#D68910' },
-  { id: 'Strong',      from: 0.5, to: 0.7, color: '#52A675' },
-  { id: 'Very Strong', from: 0.7, to: 1,   color: '#1B4332' },
-];
+// Presentation only. Thresholds, rounding, level and descriptions all come from the
+// backend (report.kendall.scale / .rounded / .level) — nothing is classified here.
+const LEVEL_COLORS = {
+  'Very Weak': '#C0392B',
+  'Weak': '#D68910',
+  'Moderate': '#9AA13A',
+  'Strong': '#52A675',
+  'Very Strong': '#1B4332',
+};
 
-const fmt = (v, d = 3) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—');
+const fmt = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—');
 
 function StatCard({ label, children, sub }) {
   return (
@@ -27,18 +30,27 @@ function StatCard({ label, children, sub }) {
   );
 }
 
-// 0..1 scale with the four agreement bands and a marker at W.
-function WScale({ value }) {
-  const pct = typeof value === 'number' ? Math.max(0, Math.min(1, value)) * 100 : null;
+// 0..1 scale: five equal agreement bands, a marker at the rounded W, and the current
+// band emphasised by label weight + underline (not by color alone). W is a measure of
+// ranking concordance, not a share of judges who agree.
+function WScale({ scale, rounded, level }) {
+  const bands = Array.isArray(scale) ? scale : [];
+  const pct = typeof rounded === 'number' ? Math.max(0, Math.min(1, rounded)) * 100 : null;
   return (
     <div
       role="img"
-      aria-label={pct === null ? "Kendall's W is unavailable" : `Kendall's W is ${fmt(value)} on a scale from 0 to 1`}
+      aria-label={pct === null
+        ? "Kendall's W is unavailable"
+        : `Kendall's W is ${fmt(rounded)} on a scale from 0 to 1: ${level} Agreement`}
       className="pt-1"
     >
-      <div className="relative h-3 rounded-sm overflow-hidden flex">
-        {BANDS.map((b) => (
-          <div key={b.id} style={{ width: `${(b.to - b.from) * 100}%`, background: b.color, opacity: 0.85 }} />
+      <div className="relative h-3 rounded-sm overflow-hidden flex gap-px">
+        {bands.map((b) => (
+          <div
+            key={b.level}
+            className="flex-1"
+            style={{ background: LEVEL_COLORS[b.level], opacity: pct === null || b.level === level ? 0.95 : 0.35 }}
+          />
         ))}
       </div>
       <div className="relative h-5">
@@ -50,13 +62,21 @@ function WScale({ value }) {
           />
         )}
       </div>
-      <div className="flex text-[9px] sm:text-[10px] text-[var(--text3)]">
-        {BANDS.map((b) => (
-          <div key={b.id} style={{ width: `${(b.to - b.from) * 100}%` }} className="truncate pr-1">
-            {b.id} <span className="hidden sm:inline">({b.from.toFixed(2)}–{b.to.toFixed(2)})</span>
-          </div>
-        ))}
-      </div>
+      <ol className="flex text-[9px] sm:text-[10px] text-[var(--text3)]">
+        {bands.map((b) => {
+          const current = b.level === level;
+          return (
+            <li
+              key={b.level}
+              aria-current={current ? 'true' : undefined}
+              className={`flex-1 min-w-0 pr-1 leading-tight ${current ? 'font-bold text-[var(--text1)] underline underline-offset-2' : ''}`}
+            >
+              <span className="block">{b.level}</span>
+              <span className="block font-mono">{fmt(b.min)}–{fmt(b.max)}</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
@@ -131,10 +151,10 @@ export default function JudgeAgreement() {
       render: (r) => <RhoBar rho={r.rho} />,
     },
     {
-      key: 'level', header: 'Agreement',
+      key: 'direction', header: 'Direction',
       headerClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-left',
       cellClass: 'px-3 sm:px-4 py-2.5 sm:py-3 text-xs',
-      render: (r) => (r.status === 'ok' ? r.level : <span className="text-[var(--text3)]">Not available</span>),
+      render: (r) => (r.status === 'ok' ? `${r.direction} correlation` : <span className="text-[var(--text3)]">Not available</span>),
     },
     {
       key: 'flag', header: 'Note',
@@ -185,10 +205,12 @@ export default function JudgeAgreement() {
               <div className="mb-3"><SectionLabel number="01" label="Overall Agreement (Kendall's W)" /></div>
               <h2 id="agreement-summary" className="sr-only">Overall agreement</h2>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <StatCard label="Kendall's W" sub={k.hasTies ? 'Tie-corrected' : undefined}>
-                  {k.status === 'ok' ? fmt(k.value) : 'Unavailable'}
+                <StatCard label="Kendall's W" sub={k.status === 'ok' ? (k.hasTies ? 'Rounded to 2 decimals · tie-corrected' : 'Rounded to 2 decimals') : undefined}>
+                  {k.status === 'ok' ? fmt(k.rounded) : 'Unavailable'}
                 </StatCard>
-                <StatCard label="Agreement level">{k.status === 'ok' ? k.level : '—'}</StatCard>
+                <StatCard label="Agreement level">
+                  <span className="block whitespace-normal leading-tight text-base sm:text-xl">{k.status === 'ok' ? k.label : '—'}</span>
+                </StatCard>
                 <StatCard label="Eligible judges">{report.judges}</StatCard>
                 <StatCard label="Eligible contestants" sub={report.excludedContestants > 0 ? `${report.excludedContestants} excluded (not scored by every judge)` : undefined}>
                   {report.contestants}
@@ -196,10 +218,14 @@ export default function JudgeAgreement() {
               </div>
 
               <div className="mt-3 sm:mt-4 bg-[var(--surface)] border border-[var(--border)] rounded-sm px-4 sm:px-6 py-4">
-                <WScale value={k.status === 'ok' ? k.value : null} />
-                <p role="status" className="text-xs text-[var(--text3)] mt-2">
+                <WScale
+                  scale={k.scale}
+                  rounded={k.status === 'ok' ? k.rounded : null}
+                  level={k.status === 'ok' ? k.level : null}
+                />
+                <p role="status" className="text-xs sm:text-sm text-[var(--text2)] mt-3 leading-relaxed">
                   {k.status === 'ok'
-                    ? `Analysis complete.`
+                    ? k.description
                     : (k.reason || 'Analysis unavailable.')}
                 </p>
               </div>
@@ -221,9 +247,9 @@ export default function JudgeAgreement() {
                 minWidth={640}
                 emptyMessage="No judges to compare."
               />
-              {ind.status === 'ok' && typeof lowestRho === 'number' && lowestRho >= 0.5 && (
+              {ind.status === 'ok' && typeof lowestRho === 'number' && (
                 <p className="text-[10px] sm:text-xs text-[var(--text3)] mt-2">
-                  Every judge shows at least strong agreement with the others; the lowest coefficient is only a relative comparison.
+                  The lowest coefficient is only a relative comparison between judges; it does not by itself indicate bias.
                 </p>
               )}
             </section>
@@ -236,9 +262,15 @@ export default function JudgeAgreement() {
                 change scores or official placements.
               </p>
               <p className="mt-2 text-[10px] sm:text-xs text-[var(--text3)]">
-                Spearman ρ ranges from −1 (opposite order) to +1 (identical order). Agreement labels reuse the Kendall scale
-                (below 0.30 weak, 0.30–0.50 moderate, 0.50–0.70 strong, above 0.70 very strong); negative values are labelled
-                opposing. The boundary at exactly 0.50 counts as strong and awaits institutional confirmation.
+                Kendall's W ranges from 0 to 1. It is rounded to two decimals (half-up) before its agreement level is
+                assigned. The five-level scale is adapted from the Landis &amp; Koch (1977) benchmarks, which were published for
+                kappa-type statistics; it is one commonly used interpretation of W, not the only one. W measures agreement,
+                not fairness: high agreement does not prove the result is accurate, and low agreement does not show that any
+                judge is biased.
+              </p>
+              <p className="mt-2 text-[10px] sm:text-xs text-[var(--text3)]">
+                Spearman ρ ranges from −1 (opposite order) to +1 (identical order) and is a separate measure, so the Kendall
+                scale is not applied to it.
               </p>
             </section>
           </>

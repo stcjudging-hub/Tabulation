@@ -1,4 +1,4 @@
-import { Building2, Mail, Phone, KeyRound } from 'lucide-react';
+import { Building2, Mail, KeyRound } from 'lucide-react';
 import { Field, AddressSection, inputCls, FormSection, PasswordField, InstitutionLogoUpload } from './index';
 
 // Sections 01 (institution details + optional logo) and 02 (judge access).
@@ -18,29 +18,16 @@ export default function SchoolInfoSection({ form, setField, errors, setErrors, l
           />
         </Field>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Institution Email *" icon={Mail} error={errors.school_email}>
-            <input
-              className={inputCls(errors.school_email)}
-              placeholder="info@institution.edu"
-              type="email"
-              autoComplete="email"
-              value={form.school_email}
-              onChange={(e) => setField('school_email', e.target.value)}
-            />
-          </Field>
-          <Field label="Phone Number" icon={Phone}>
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              className={inputCls(false)}
-              placeholder="+63 912 345 6789"
-              value={form.school_phone}
-              onChange={(e) => setField('school_phone', e.target.value)}
-            />
-          </Field>
-        </div>
+        <Field label="Institution Email *" icon={Mail} error={errors.school_email}>
+          <input
+            className={inputCls(errors.school_email)}
+            placeholder="info@institution.edu"
+            type="email"
+            autoComplete="email"
+            value={form.school_email}
+            onChange={(e) => setField('school_email', e.target.value)}
+          />
+        </Field>
 
         <AddressSection loc={loc} errors={errors} setErrors={setErrors} />
 

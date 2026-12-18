@@ -11,11 +11,7 @@ function passwordPolicyError(pw) {
   const v = String(pw ?? '');
   if (v.length < MIN_LENGTH) return `must be at least ${MIN_LENGTH} characters`;
   if (v.length > MAX_LENGTH) return `must be at most ${MAX_LENGTH} characters`;
-  if (!/[a-z]/.test(v))        return 'must include a lowercase letter';
   if (!/[A-Z]/.test(v))        return 'must include an uppercase letter';
-  if (!/[0-9]/.test(v))        return 'must include a number';
-  if (!/[^A-Za-z0-9\s]/.test(v)) return 'must include a special character';
-  if (/\s/.test(v))            return 'must not contain spaces';
   return null;
 }
 

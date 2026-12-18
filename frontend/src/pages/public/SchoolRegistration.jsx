@@ -168,7 +168,6 @@ export default function CreateSchoolForm() {
   const [form, setForm] = useState({
     school_name:       '',
     school_email:      '',
-    school_phone:      '',
     subscription_plan: 'free',
     school_logo:       '',
     judge_password:    '',
@@ -242,7 +241,6 @@ export default function CreateSchoolForm() {
         body: JSON.stringify({
           school_name:       form.school_name.trim().replace(/\s+/g, " "),
           school_email:      form.school_email,
-          school_phone:      form.school_phone,
           school_address:    loc.fullAddress,
           subscription_plan: form.subscription_plan,
           school_logo:       form.school_logo,

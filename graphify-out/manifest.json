@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/ui/index.js": {
-    "mtime": 1797051782.9490554,
-    "seen": 1797052103.9275336,
-    "ast_hash": "8dec383db817e08c034aead108892bd5",
+    "mtime": 1797056132.3440206,
+    "seen": 1797056723.3777993,
+    "ast_hash": "2ba51e62deceb06ba9dca575a942e0ed",
     "semantic_hash": ""
   },
   "frontend/src/context/AuthContext.jsx": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "frontend/src/hooks/useJudgeSystem.js": {
-    "mtime": 1795824869.074291,
-    "seen": 1795824907.1108398,
-    "ast_hash": "0b22b52b252f6bdf7d71227490edef34",
+    "mtime": 1797056191.5737624,
+    "seen": 1797056723.4080229,
+    "ast_hash": "a194b2d87018622cfe0d1c31d269e2e0",
     "semantic_hash": ""
   },
   "frontend/src/hooks/usePresence.js": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/Judging.jsx": {
-    "mtime": 1797055116.4173145,
-    "seen": 1797055291.6719692,
-    "ast_hash": "1ff696152b5fc04766dffcb99de3d398",
+    "mtime": 1797056132.3430252,
+    "seen": 1797056723.4792163,
+    "ast_hash": "b030dbc08295a12da01040bcb8666102",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/Scores.jsx": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/CardHeaderStrip.jsx": {
-    "mtime": 1788653693.9000647,
-    "seen": 1795417095.1870322,
-    "ast_hash": "2fb3f4c44f863b641a6bf59fa5c2f7d5",
+    "mtime": 1797055372.495118,
+    "seen": 1797056723.4802675,
+    "ast_hash": "51bb7fcf9cb1c25f46e3496d5bbc1e95",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/CriteriaHeader.jsx": {
@@ -1008,15 +1008,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/EncyptedBadge.jsx": {
-    "mtime": 1788653693.9257667,
-    "seen": 1795417095.1870432,
-    "ast_hash": "b7c7631b1332601f9507c7479bf56041",
+    "mtime": 1797055372.497117,
+    "seen": 1797056723.4815528,
+    "ast_hash": "4edd9039fea23b7e0c5c9a9dcfec26dc",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/GlobalStyles.jsx": {
-    "mtime": 1791615551.045174,
-    "seen": 1795417095.1870577,
-    "ast_hash": "c5df609784d279218dca0776c60f27f6",
+    "mtime": 1797055823.3840022,
+    "seen": 1797056723.481558,
+    "ast_hash": "2aa211628c9c28c1488141530170633c",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/HeadeerElevated.jsx": {
@@ -1098,15 +1098,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/SubmitButton.jsx": {
-    "mtime": 1788852841.2061405,
-    "seen": 1795417095.1871622,
-    "ast_hash": "ddd4c1a8f5a9c1c017d1080d979d7803",
+    "mtime": 1797055823.3694134,
+    "seen": 1797056723.4865959,
+    "ast_hash": "4be83a2c5e6d6850607b7ca9ab17ac12",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/SubmitConfirmModal.jsx": {
-    "mtime": 1792668902.258988,
-    "seen": 1795417095.1871653,
-    "ast_hash": "df147349d60371e5a82bdd4b9acfca1d",
+    "mtime": 1797056107.2802274,
+    "seen": 1797056723.486602,
+    "ast_hash": "74ec710ad504581d03483e6841762fea",
     "semantic_hash": ""
   },
   "frontend/src/pages/judge/components/creteriaManager.jsx": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/public/SchoolRegistration.jsx": {
-    "mtime": 1797053207.3519404,
-    "seen": 1797053390.7347374,
-    "ast_hash": "4627f8ad29f9c1127dd3c712cc5c18d7",
+    "mtime": 1797057062.7403524,
+    "seen": 1797057093.7739344,
+    "ast_hash": "e244cee43db79726cd027e2c3dc4bcbd",
     "semantic_hash": ""
   },
   "frontend/src/pages/school/AddressSection.jsx": {
@@ -1218,15 +1218,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/school/SchoolInfoSection.jsx": {
-    "mtime": 1797053188.250834,
-    "seen": 1797053390.7352376,
-    "ast_hash": "476d0fe34b9a2fbaa68f5d739037d481",
+    "mtime": 1797057062.7368374,
+    "seen": 1797057093.7780094,
+    "ast_hash": "71953860dd12700ae2fabe5c095aad63",
     "semantic_hash": ""
   },
   "frontend/src/pages/school/StrengthBar.jsx": {
-    "mtime": 1796192102.536072,
-    "seen": 1796192362.8633478,
-    "ast_hash": "848026bc9cb983c54ea92a596a21b65a",
+    "mtime": 1797552204.6847851,
+    "seen": 1797552235.230431,
+    "ast_hash": "3f80d876b1a706e0351a2e24e73e2811",
     "semantic_hash": ""
   },
   "frontend/src/pages/school/SubscriptionSection.jsx": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "frontend/src/utils/validators.js": {
-    "mtime": 1796191893.4814653,
-    "seen": 1796191933.7012694,
-    "ast_hash": "8ae9ed119292aa4a4239a62edb01e0d8",
+    "mtime": 1797552204.025182,
+    "seen": 1797552235.2340717,
+    "ast_hash": "42057d8e10ccf1db0ed66ec67919583e",
     "semantic_hash": ""
   },
   "frontend/vercel.json": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "backend/utils/password.js": {
-    "mtime": 1796191893.3532927,
-    "seen": 1796191933.656512,
-    "ast_hash": "add681e8d981d004072b103cbbd48a0c",
+    "mtime": 1797552203.6708145,
+    "seen": 1797552235.196042,
+    "ast_hash": "0c3e513c700d3821ecc8b352e5fca865",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/Skeleton.jsx": {
@@ -1494,27 +1494,27 @@
     "semantic_hash": ""
   },
   "backend/services/agreement.service.js": {
-    "mtime": 1796978424.889498,
-    "seen": 1796978741.5244634,
-    "ast_hash": "673153604e4d5416d77dd014dd3be16e",
+    "mtime": 1797551513.662717,
+    "seen": 1797551677.3906598,
+    "ast_hash": "d294a716bd9a7f0a97d220d28e97c580",
     "semantic_hash": ""
   },
   "backend/tests/agreement.test.js": {
-    "mtime": 1796978506.0455215,
-    "seen": 1796978741.5286336,
-    "ast_hash": "505ad3fd57d3bbd7718e1e14d397c4d1",
+    "mtime": 1797551546.3238063,
+    "seen": 1797551677.3994646,
+    "ast_hash": "3431959ba445f834d33b2f764714c405",
     "semantic_hash": ""
   },
   "backend/utils/stats.js": {
-    "mtime": 1796978335.4041603,
-    "seen": 1796978741.5315247,
-    "ast_hash": "8e48a0962d3178577d33636f278485ad",
+    "mtime": 1797551505.3958597,
+    "seen": 1797551677.404628,
+    "ast_hash": "9bdf425abd3de3f79f2ba6fb79d1679f",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/JudgeAgreement.jsx": {
-    "mtime": 1796978675.2113805,
-    "seen": 1796978741.544245,
-    "ast_hash": "fbd1c7dfa8d4ba39821e459560486ccc",
+    "mtime": 1797551578.9369087,
+    "seen": 1797551677.428277,
+    "ast_hash": "b1196a9d208a57ef86c8b1e0f8d7b08e",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/leaderboard/CalculationSwitch.jsx": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/school/PasswordRequirements.jsx": {
-    "mtime": 1797053236.1741126,
-    "seen": 1797053390.7352352,
-    "ast_hash": "7cdcc22ed4500bfa6a24242dec5017d1",
+    "mtime": 1797552204.466738,
+    "seen": 1797552235.230268,
+    "ast_hash": "3fa250e10f4124feb61f55d7a95f37ae",
     "semantic_hash": ""
   },
   "backend/tests/institution.test.js": {
@@ -1659,6 +1659,24 @@
     "mtime": 1797054062.479372,
     "seen": 1797054184.0281577,
     "ast_hash": "5639f5053400d07249d5a2dda526cb1b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/ui/ConfirmationDialog.jsx": {
+    "mtime": 1797056650.8731315,
+    "seen": 1797056723.3740628,
+    "ast_hash": "dc423cfe497879d315ae2064fb7db091",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/ui/InlineAlert.jsx": {
+    "mtime": 1797056106.9528995,
+    "seen": 1797056723.3743823,
+    "ast_hash": "21bd39afa8d31736c562d7fae654e151",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/ui/SummaryRow.jsx": {
+    "mtime": 1797056106.7652833,
+    "seen": 1797056723.377295,
+    "ast_hash": "a88f990a7d600bf8ad7ccd31745ac5d1",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

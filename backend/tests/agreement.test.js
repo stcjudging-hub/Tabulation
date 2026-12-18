@@ -79,13 +79,15 @@ test('W = 0 when two judges rank 3 contestants in exactly opposite order', () =>
   // rank sums 4,4,4 → mean 4 → S = 0
   const r = stats.kendallW(matrix({ a: [1, 2, 3], b: [3, 2, 1] }));
   close(r.value, 0);
-  assert.equal(r.level, 'Weak');
+  assert.equal(r.rounded, 0);
+  assert.equal(r.level, 'Very Weak');
 });
 
 test('W without ties, hand-computed: m=3, n=3 → 96/216', () => {
   // J1 1,2,3  J2 1,3,2  J3 2,1,3 → sums 4,6,8; mean 6; S = 4+0+4 = 8; W = 12·8 / (9·24)
   const r = stats.kendallW(matrix({ a: [1, 2, 3], b: [1, 3, 2], c: [2, 1, 3] }));
-  close(r.value, 96 / 216);
+  close(r.value, 96 / 216);          // full precision preserved (0.4444…)
+  assert.equal(r.rounded, 0.44);     // 96/216 = 0.4444 → 0.44
   assert.equal(r.level, 'Moderate');
   assert.equal(r.hasTies, false);
 });
@@ -125,17 +127,90 @@ test('W matches contestants by id, not array order', () => {
 });
 
 // ── classification boundaries ────────────────────────────────────────────────
-test('agreement classification boundaries', () => {
-  const c = stats.classifyAgreement;
-  assert.equal(c(0), 'Weak');
-  assert.equal(c(0.2999), 'Weak');
-  assert.equal(c(0.3), 'Moderate');
-  assert.equal(c(0.4999), 'Moderate');
-  assert.equal(c(0.5), 'Strong');
-  assert.equal(c(0.7), 'Strong');
-  assert.equal(c(0.7001), 'Very Strong');
-  assert.equal(c(1), 'Very Strong');
-  assert.equal(c(NaN), null);
+// Expected rows are the institutional reference table, written out by hand.
+test('Kendall W: required reference examples (round half-up to 2 dp, then classify)', () => {
+  const table = [
+    [0.000, 0.00, 'Very Weak'],
+    [0.204, 0.20, 'Very Weak'],
+    [0.205, 0.21, 'Weak'],
+    [0.404, 0.40, 'Weak'],
+    [0.405, 0.41, 'Moderate'],
+    [0.604, 0.60, 'Moderate'],
+    [0.605, 0.61, 'Strong'],
+    [0.740, 0.74, 'Strong'],
+    [0.804, 0.80, 'Strong'],
+    [0.805, 0.81, 'Very Strong'],
+    [0.995, 1.00, 'Very Strong'],
+    [1.000, 1.00, 'Very Strong'],
+  ];
+  for (const [orig, rounded, level] of table) {
+    const r = stats.classifyKendallW(orig);
+    assert.equal(r.status, 'ok', `W=${orig}`);
+    assert.equal(r.rounded, rounded, `rounded(${orig})`);
+    assert.equal(r.level, level, `level(${orig})`);
+    assert.equal(r.value, orig, 'original coefficient is preserved');
+    assert.equal(r.label, `${level} Agreement`);
+  }
+});
+
+test('Kendall W: band transitions at 0.20/0.21, 0.40/0.41, 0.60/0.61, 0.80/0.81', () => {
+  const lvl = (v) => stats.classifyKendallW(v).level;
+  assert.equal(lvl(0.20), 'Very Weak');   assert.equal(lvl(0.21), 'Weak');
+  assert.equal(lvl(0.40), 'Weak');        assert.equal(lvl(0.41), 'Moderate');
+  assert.equal(lvl(0.60), 'Moderate');    assert.equal(lvl(0.61), 'Strong');
+  assert.equal(lvl(0.80), 'Strong');      assert.equal(lvl(0.81), 'Very Strong');
+  // just below the rounding threshold stays in the lower band
+  assert.equal(lvl(0.2049), 'Very Weak'); assert.equal(lvl(0.4049), 'Weak');
+  assert.equal(lvl(0.6049), 'Moderate');  assert.equal(lvl(0.8049), 'Strong');
+});
+
+test('roundHalfUp2 is exact at .xx5 boundaries where naive Math.round(x*100)/100 is not', () => {
+  // 1.005*100 = 100.49999999999999 in IEEE-754 → naive rounding gives 1; decimal half-up gives 1.01 (> W range, so
+  // check the same effect inside 0..1 with values whose binary expansion sits just below .xx5)
+  const cases = [[0.285, 0.29], [0.575, 0.58], [0.145, 0.15], [0.995, 1], [0.015, 0.02], [0.2049999999999999, 0.21], [0.2, 0.2]];
+  for (const [x, want] of cases) assert.equal(stats.roundHalfUp2(x), want, `roundHalfUp2(${x})`);
+  assert.equal(stats.roundHalfUp2(NaN), null);
+  assert.equal(stats.roundHalfUp2(-0.1), null);
+});
+
+test('Kendall W: undefined / invalid values are never classified (not "Very Weak")', () => {
+  for (const bad of [NaN, Infinity, -Infinity, null, undefined]) {
+    const r = stats.classifyKendallW(bad);
+    assert.equal(r.status, 'unavailable');
+    assert.equal(r.level, null);
+    assert.equal(r.rounded, null);
+  }
+  for (const out of [-0.01, 1.01, 2]) {
+    const r = stats.classifyKendallW(out);   // significantly out of range: error, not clamped
+    assert.equal(r.status, 'error');
+    assert.equal(r.level, null);
+  }
+});
+
+test('KENDALL_SCALE: five contiguous bands covering 0.00–1.00 with the required descriptions', () => {
+  const s = stats.KENDALL_SCALE;
+  assert.deepEqual(s.map((b) => b.level), ['Very Weak', 'Weak', 'Moderate', 'Strong', 'Very Strong']);
+  assert.deepEqual(s.map((b) => [b.min, b.max]), [[0, 0.2], [0.21, 0.4], [0.41, 0.6], [0.61, 0.8], [0.81, 1]]);
+  s.forEach((b) => assert.ok(b.description.length > 20));
+  // the scale never claims fairness/bias
+  assert.ok(!s.some((b) => /fair|bias|honest|misconduct/i.test(b.description)));
+  assert.ok(!('classifyAgreement' in stats), 'old four-level classifier removed');
+});
+
+test('kendallW(): returns full-precision value plus rounded W and matching level', () => {
+  // m=2,n=4 hand-computed above → 222/228 = 0.97368… → 0.97 Very Strong
+  const r = stats.kendallW(matrix({ a: [1, 2.5, 2.5, 4], b: [1, 2, 3, 4] }));
+  close(r.value, 222 / 228);
+  assert.equal(r.rounded, 0.97);
+  assert.equal(r.level, 'Very Strong');
+  assert.equal(r.description, stats.KENDALL_SCALE[4].description);
+});
+
+test('Spearman direction labels do not use the Kendall scale', () => {
+  assert.equal(stats.spearmanDirection(-0.2), 'Negative');
+  assert.equal(stats.spearmanDirection(0.95), 'Positive');
+  assert.equal(stats.spearmanDirection(0), 'None');
+  assert.equal(stats.spearmanDirection(NaN), null);
 });
 
 // ── Spearman ─────────────────────────────────────────────────────────────────
@@ -175,7 +250,8 @@ test('leave-one-out: judge who reverses everyone else is the lowest at −1', ()
   close(r.results.find((x) => x.judge === '1').rho, 1);
   close(r.results.find((x) => x.judge === '4').rho, -1);
   assert.deepEqual(r.lowest, ['4']);
-  assert.equal(r.results.find((x) => x.judge === '4').level, 'Opposing');
+  assert.equal(r.results.find((x) => x.judge === '4').direction, 'Negative');
+  assert.equal(r.results.find((x) => x.judge === '1').direction, 'Positive');
 });
 
 test('the evaluated judge is excluded from their own consensus', () => {
@@ -351,5 +427,34 @@ test('analyze(): all judges identical scores → Kendall unavailable with explan
   const out = analyze(rows, []);
   assert.equal(out.kendall.status, 'unavailable');
   assert.equal(out.kendall.value, null);
+  assert.equal(out.kendall.rounded, null);
+  assert.equal(out.kendall.level, null);
   assert.ok(out.kendall.reason);
+});
+
+test('analyze(): API payload carries original, rounded, level, description and scale', () => {
+  // 3 judges, 3 contestants: sums 4,6,8 → W = 96/216 = 0.4444 → 0.44 → Moderate
+  const sheet = { 1: [90, 80, 70], 2: [90, 70, 80], 3: [80, 90, 70] };
+  const rows = [];
+  Object.entries(sheet).forEach(([j, vals]) => vals.forEach((v, i) =>
+    rows.push({ judge_id: j, contestant_id: i + 1, criterion_id: 1, score_value: v, name: `C${i + 1}`, entry_number: i + 1 })));
+  const k = analyze(rows, []).kendall;
+  assert.equal(k.status, 'ok');
+  close(k.value, 96 / 216);
+  assert.equal(k.rounded, 0.44);
+  assert.equal(k.level, 'Moderate');
+  assert.equal(k.label, 'Moderate Agreement');
+  assert.match(k.description, /moderate agreement/);
+  assert.equal(k.scale.length, 5);
+});
+
+test('analyze(): Spearman rows expose direction, not a Kendall-scale level', () => {
+  const rows = [];
+  Object.entries({ 1: [90, 80, 70, 60], 2: [90, 80, 70, 60], 3: [90, 80, 70, 60], 4: [60, 70, 80, 90] }).forEach(([j, vals]) =>
+    vals.forEach((v, i) => rows.push({ judge_id: j, contestant_id: i + 1, criterion_id: 1, score_value: v, name: `C${i + 1}`, entry_number: i + 1 })));
+  const out = analyze(rows, []);
+  for (const r of out.individual.results) {
+    assert.ok(['Positive', 'Negative'].includes(r.direction));
+    assert.ok(!('level' in r));
+  }
 });

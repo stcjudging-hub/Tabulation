@@ -4,7 +4,7 @@
 // Privacy: the response carries coefficients only — no raw scores, no ranks.
 const pool = require('../config/db');
 const { readScoreSnapshot, judgeRankMatrix, snapshotId } = require('./data.service');
-const { kendallW, judgeAgreement } = require('../utils/stats');
+const { kendallW, judgeAgreement, KENDALL_SCALE } = require('../utils/stats');
 
 // Pure: rows → agreement report. Uses the SAME eligibility rule as the official
 // Rank Sum (only contestants scored by every judge) and the same midrank per-judge
@@ -36,10 +36,14 @@ function analyze(rows, criteria = []) {
     excludedContestants: perContestant.size - complete.size,
     kendall: {
       status: kendall.status,
-      value: kendall.value ?? null,
+      value: kendall.value ?? null,          // original full-precision W
+      rounded: kendall.rounded ?? null,      // W to 2 decimals (half-up) — displayed + classified
       level: kendall.level ?? null,
+      label: kendall.label ?? null,
+      description: kendall.description ?? null,
       reason: kendall.reason ?? null,
       hasTies: kendall.hasTies ?? false,
+      scale: KENDALL_SCALE,                  // authoritative bands for the UI legend
     },
     individual: {
       status: individual.status,
@@ -48,8 +52,8 @@ function analyze(rows, criteria = []) {
       results: names.map((judge) => {
         const r = (individual.results || []).find((x) => x.judge === judge);
         return r
-          ? { judge, status: r.status, rho: r.rho, level: r.level, reason: r.reason ?? null }
-          : { judge, status: 'unavailable', rho: null, level: null, reason: individual.reason ?? null };
+          ? { judge, status: r.status, rho: r.rho, direction: r.direction, reason: r.reason ?? null }
+          : { judge, status: 'unavailable', rho: null, direction: null, reason: individual.reason ?? null };
       }),
     },
   };

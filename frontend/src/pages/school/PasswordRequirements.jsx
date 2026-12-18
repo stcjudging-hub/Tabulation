@@ -4,10 +4,6 @@ import { Check } from 'lucide-react';
 const PASSWORD_RULES = [
   { id: 'len',     label: '8+ characters',     test: (p) => p.length >= 8 },
   { id: 'upper',   label: 'uppercase letter',  test: (p) => /[A-Z]/.test(p) },
-  { id: 'lower',   label: 'lowercase letter',  test: (p) => /[a-z]/.test(p) },
-  { id: 'number',  label: 'number',            test: (p) => /[0-9]/.test(p) },
-  { id: 'special', label: 'special character', test: (p) => /[^A-Za-z0-9\s]/.test(p) },
-  { id: 'space',   label: 'no spaces',         test: (p) => !/\s/.test(p) },
 ];
 
 /**
